@@ -1,0 +1,1640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riverside City Builder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="A 3D city building game for phones. Lay roads, zone homes, shops and industry, add power and parks, and grow a riverside town to 1,000 residents. Has shadows, a day and night cycle and moving cars.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Riverside">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#f7f5efee;--t:#14262b;--c:#14262b0f;--a:#e8a32c;--on:#1b1406;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--p:#0f1f25ee;--t:#edf3f1;--c:#ffffff14}}
+:root[data-theme="dark"]{--p:#0f1f25ee;--t:#edf3f1;--c:#ffffff14}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fb8d0;font-family:Sora,system-ui,sans-serif;color:var(--t);user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;touch-action:none}
+.p{z-index:20;position:fixed;background:var(--p);border-radius:20px;box-shadow:0 10px 30px #0005;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button{border:0;border-radius:14px;padding:8px 2px;font:600 11px Sora,system-ui,sans-serif;background:var(--c);color:var(--t)}
+button:active{transform:scale(.94)}
+button.on,button.go{background:var(--a);color:var(--on)}
+button i{display:block;font:normal 20px/1.3 system-ui}
+button small{display:block;font-weight:400;opacity:.7;font-size:10px}
+#top{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));padding:8px}
+.row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:4px;text-align:center}
+.row b{display:block;font-size:15px}.row span{font-size:10px;opacity:.65}
+.bar{height:5px;border-radius:3px;background:var(--c);margin:6px 2px 4px}.bar u{display:block;height:100%;border-radius:3px;background:var(--a)}
+#top small{display:block;text-align:center;font-size:11px}
+#bar{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:6px}
+#bar div{display:flex;gap:4px}
+#bar div:first-child{overflow-x:auto;scrollbar-width:none}
+#bar div:first-child:not(:empty){margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--c)}
+#bar div:first-child button{flex:0 0 68px}
+#bar div+div button{flex:1;min-width:0;background:none;font-size:9px}
+#bar div+div button.on{background:var(--a)}
+#spd{right:8px;padding:4px;display:flex;flex-direction:column;gap:4px}#spd button{width:38px;height:36px;font-size:14px}
+#info{display:none;left:8px;right:56px;padding:12px;font-size:13px;line-height:1.5;max-height:40%;overflow:auto}
+#menu{left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:420px;margin:auto;padding:22px;text-align:center}
+#menu button{display:block;width:100%;margin-top:8px;padding:14px;font-size:16px}
+h3{margin:0 0 8px;font-size:17px}h3 small{display:block;font-weight:400;font-size:11px;opacity:.65}h4{margin:12px 0 4px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card{background:var(--c);border-radius:14px;padding:8px 10px}.card b{display:block;font-size:19px}.card span{font-size:11px;opacity:.65}
+.m{margin-top:6px;font-size:12px}.m em{float:right;font-style:normal;opacity:.7}.m .bar{margin:3px 0}
+button{margin:2px}
+#dash{display:none;left:6px;right:6px;top:calc(6px + env(safe-area-inset-top,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;overflow:auto;padding:0 12px 16px;z-index:30;background:var(--sheet);font-size:13px;overscroll-behavior:contain}
+:root{--sheet:#f4f2ec}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sheet:#0e1c22}}:root[data-theme="dark"]{--sheet:#0e1c22}
+#dash button{margin:0;min-height:40px;padding:8px 12px;font-size:13px}#dash button:disabled{opacity:.35}
+#dash header{position:sticky;top:0;background:var(--sheet);padding:12px 0 8px;z-index:1}.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.title h3{margin:0}#dash .x{width:40px;padding:0}
+.seg{display:flex;gap:4px;background:var(--c);padding:4px;border-radius:16px}#dash .seg button{flex:1;background:none;padding:6px 2px}#dash .seg button.on{background:var(--a)}
+section{background:var(--c);border-radius:16px;padding:10px 12px;margin-top:8px}section h4{margin:0 0 6px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}.line small,.title small,section small{display:block;font-size:11px;opacity:.65}
+.step{display:flex;align-items:center;gap:8px}.step>b{min-width:36px;text-align:center}#dash .wide{width:100%;margin-top:8px}
+#dash .sw{width:50px;min-height:30px;height:30px;padding:3px;border-radius:15px;flex:none;background:#8886}.sw u{display:block;width:24px;height:24px;border-radius:12px;background:#fff;transition:transform .15s}#dash .sw.on{background:#2faa66}.sw.on u{transform:translateX(20px)}
+.card i{float:right;font-style:normal;font-size:18px}
+#spd button{height:31px;font-size:13px}#info{bottom:auto!important;padding:6px 10px;font-size:11px;line-height:1.4;max-height:34%}#top{padding:4px 6px}.row b{font-size:13px;line-height:1.2}.row span{font-size:9px}#top .bar{height:3px;margin:3px 2px 1px}#top small{font-size:10px}
+#dash nav button{font-size:11px;padding:6px 1px}
+#dash nav{flex-wrap:wrap}#dash nav button{flex:1 0 23%}#info button{margin:4px 4px 0 0}
+#dash .title{gap:10px}#dash .title>div{flex:1}#dash .nav{width:40px;padding:0;font-size:22px}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}#dash .tile{position:relative;min-height:96px;border-radius:18px;padding:10px 4px}.tile i{font-size:28px}.tile b{display:block;font-size:13px}.tile em{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:5px;background:#e0593f}
+#tip{display:none;left:14px;right:14px;max-width:360px;margin:auto;bottom:200px;padding:14px;z-index:40;font-size:13px}#tip p{margin:0 0 6px;opacity:.8}#tip .line{padding:3px 0}#tip button{width:100%;margin-top:8px;padding:10px}
+button{-webkit-touch-callout:none;touch-action:manipulation}
+#tip{bottom:auto;top:50%;transform:translateY(-50%);max-height:72%;overflow:auto;padding:16px;border-radius:24px;box-shadow:0 0 0 100vmax #0007;background:var(--sheet)}
+#tip .head{display:flex;gap:12px;align-items:center}#tip .head>i{font-style:normal;font-size:30px;width:54px;height:54px;line-height:54px;text-align:center;border-radius:16px;background:var(--c)}#tip .head>div{flex:1}#tip h3{margin:0}#tip .price{background:var(--a);color:var(--on);padding:6px 10px;border-radius:12px}
+#tip p{margin:10px 0}#tip .grid{grid-template-columns:1fr 1fr 1fr}#tip .card b{font-size:13px}#tip .card span{font-size:10px}.fact{margin-top:8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.chips span{padding:4px 8px;border-radius:10px;font-size:11px}.good span{background:#2faa6633}.bad span{background:#e0593f33}.hint{display:block;margin-top:8px;opacity:.75}
+.paused{display:block;text-align:center;margin-bottom:8px}
+#menu{z-index:35}
+#menu.main{left:0;right:0;top:0;bottom:0;transform:none;max-width:none;border-radius:0;flex-direction:column;justify-content:flex-start;align-items:center;overflow:auto;padding:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20260%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%2234%22%20r%3D%2218%22%20fill%3D%22%23ffe6a8%22/%3E%3Cpath%20d%3D%22M-4%20117h29V260H-4z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M10%20117v-14h2v14z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M28%20136h37V260H28z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M46%20136v-14h2v14z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M65%2085h34V260H65z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M99%2089h29V260H99z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M130%20142h27V260H130z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M143%20142v-14h2v14z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M157%20122h42V260H157z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M200%20116h27V260H200z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M213%20116v-14h2v14z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M232%20144h33V260H232z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M267%20106h43V260H267z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M311%2095h29V260H311z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M325%2095v-14h2v14z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M344%20155h31V260H344z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M379%20116h44V260H379z%22%20fill%3D%22%231d4656%22/%3E%3Cpath%20d%3D%22M-4%20140h28V260H-4z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M1%20148h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M1%20161h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M10%20161h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M10%20174h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M10%20213h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M29%20184h28V260H29z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M34%20192h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M34%20205h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M43%20218h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M61%20151h28V260H61z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M75%20151v-14h2v14z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M66%20159h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M75%20159h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M66%20185h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M75%20185h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M66%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M66%20211h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M94%20151h43V260H94z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M115%20151v-14h2v14z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M99%20159h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M126%20172h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M99%20185h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M117%20185h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M108%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M117%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M126%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M99%20211h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M126%20211h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M99%20224h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M126%20224h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M137%20185h23V260H137z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M151%20219h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M160%20125h25V260H160z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M172%20125v-14h2v14z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M165%20146h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M174%20146h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M165%20172h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M165%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M174%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M165%20211h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M174%20211h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M188%20174h30V260H188z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M202%20182h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M211%20182h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M211%20208h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M222%20149h27V260H222z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M235%20149v-14h2v14z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M227%20170h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M227%20183h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M236%20196h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M236%20222h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M254%20168h43V260H254z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M275%20168v-14h2v14z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M268%20176h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M259%20189h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M268%20189h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M277%20202h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M286%20202h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M268%20215h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M286%20215h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M300%20122h29V260H300z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M314%20122v-14h2v14z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M314%20130h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M305%20182h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M305%20195h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M305%20208h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M305%20221h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M314%20221h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M333%20154h22V260H333z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M347%20162h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M347%20188h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M338%20201h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M347%20214h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M355%20146h41V260H355z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M387%20154h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M369%20167h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M378%20167h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M378%20180h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M360%20193h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M369%20193h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M387%20193h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M387%20206h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M360%20219h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M399%20183h38V260H399z%22%20fill%3D%22%23102a36%22/%3E%3Cpath%20d%3D%22M413%20191h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M422%20191h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M404%20204h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M422%20204h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M404%20217h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M-4%20201h40V260H-4z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M10%20209h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M28%20209h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M1%20222h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M28%20222h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M1%20235h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M38%20208h33V260H38z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M43%20216h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M61%20216h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M43%20229h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M61%20229h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M76%20200h33V260H76z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M92%20200v-14h2v14z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M90%20221h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M99%20221h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M90%20234h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M99%20234h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M112%20184h43V260H112z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M117%20192h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M144%20192h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M135%20205h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M117%20231h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M135%20231h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M144%20231h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M160%20186h32V260H160z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M183%20194h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M165%20207h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M183%20207h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M165%20220h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M174%20220h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M183%20220h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M194%20160h34V260H194z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M199%20168h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M217%20181h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M208%20220h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M199%20233h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M208%20233h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M217%20233h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M231%20177h40V260H231z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M254%20185h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M263%20185h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M245%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M263%20198h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M236%20211h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M245%20224h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M254%20224h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M263%20224h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M236%20237h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M254%20237h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M263%20237h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M271%20211h39V260H271z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M276%20219h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M303%20219h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M276%20232h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M294%20232h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M303%20232h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M315%20165h31V260H315z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M320%20173h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M329%20173h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M320%20186h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M338%20186h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M329%20199h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M338%20199h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M329%20212h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M338%20212h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M320%20225h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M351%20196h44V260H351z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M356%20204h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M374%20204h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M365%20217h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M356%20230h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M383%20230h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M399%20183h43V260H399z%22%20fill%3D%22%2308161e%22/%3E%3Cpath%20d%3D%22M422%20191h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M404%20230h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M413%20230h4v6h-4z%22%20fill%3D%22%23ffd27a%22/%3E%3Cpath%20d%3D%22M0%20238h400v22H0z%22%20fill%3D%22%2312485c%22/%3E%3Cpath%20d%3D%22M306%20249h9v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M102%20244h18v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M308%20246h17v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M59%20242h10v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M115%20250h8v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M375%20243h8v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M244%20246h14v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M184%20249h19v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M152%20254h20v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M17%20247h21v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M252%20244h24v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M260%20251h25v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M353%20251h14v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M360%20255h18v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M89%20248h8v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M245%20255h16v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M169%20255h21v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M164%20248h16v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M143%20244h8v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M206%20250h17v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M345%20246h18v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M44%20247h10v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M358%20248h16v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M342%20248h23v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M58%20252h8v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M233%20248h13v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M47%20249h24v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M48%20245h18v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M151%20246h10v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M338%20247h8v1.5h-8z%22%20fill%3D%22%23ffd27a%22%20opacity%3D%22.5%22/%3E%3C/svg%3E") bottom center/100% auto no-repeat,linear-gradient(180deg,#0b1a2e,#27496b 45%,#d9825a 85%,#08161e);padding-top:calc(48px + env(safe-area-inset-top,0px));color:#f4f7f5}
+.main h2{margin:0;font-size:36px;line-height:1.1}.main h2 i{display:block;font-style:normal;font-size:56px}.main h2 small{display:block;font-size:13px;letter-spacing:.3em;text-transform:uppercase;opacity:.7}.main p{background:#ffffff14;border-radius:16px;padding:12px 18px;font-size:13px;line-height:1.6}
+#menu.main button{max-width:320px;background:#ffffff1f;color:#fff}#menu.main button:first-of-type{background:var(--a);color:var(--on)}
+.main p{backdrop-filter:blur(8px);background:#08161e99!important}#menu.main button{background:#08161ecc;border:1px solid #ffffff30;backdrop-filter:blur(8px);font-weight:700}#menu.main button:first-of-type{background:var(--a);border:0}.main h2{text-shadow:0 4px 18px #0008}
+.tiles .tile.on{outline:3px solid var(--a)}.tiles>.card{display:flex;flex-direction:column;align-items:center;justify-content:center}.tiles>.card i{float:none;font-style:normal;font-size:28px}.tiles>.card b{font-size:13px}
+#dash section p{margin:6px 0;line-height:1.45}
+</style>
+</head>
+<body>
+<div id="top" class="p"></div>
+<div id="bar" class="p"></div>
+<div id="spd" class="p"></div><div id="info" class="p"></div><div id="menu" class="p"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const N=28,KEY='riverside2';
+const DIFF=[{n:'Easy',cash:30000,up:.8,inc:1.2,risk:.5},{n:'Normal',cash:22000,up:1.2,inc:1,risk:1},{n:'Hard',cash:14000,up:1.6,inc:.8,risk:1.8}];
+const STAGES=[['Settlement',0,0,[]],['Village',300,60,['park']],['Town',1000,62,['school','police','fire']],['City',2000,65,['hospital','train']],['Metropolis',4000,70,['uni','airport']]];
+const cnt=(l,...t)=>l.filter(a=>t.includes(a.c.t)&&a.road).length;
+const none=()=>0;
+// key, title, detail, stage, cost per resident, income, happiness, tab
+const EXTRA=[['recycle','Recycling','Waste depots serve 30% more',1,.03,none,2],['watch','Neighbourhood watch','Police serve 25% more',1,.04,none,2],['parking','Parking fees','Earns money, annoys drivers',1,0,l=>Math.ceil(cnt(l,'shop','market','mall','tower','sky')*8),-4],['festival','Town festivals','Residents love them',2,.1,none,7],['levy','Tourism levy','Hotels and museums pay more',2,0,l=>cnt(l,'hotel','museum')*40,-2],['roofs','Green roofs','Less pollution',3,.05,none,3],
+['produce','Farm produce','Sell to Oakridge, per farm',1,0,l=>cnt(l,'farm')*15,0,1],['tours','Tourism deal','Bayview visitors, per attraction',2,.01,l=>cnt(l,'museum','gardens','arena','hotel')*30,0,1],['tech','Tech exports','Capital City, per university',3,0,l=>cnt(l,'uni')*180,0,1]];
+const JOBS={conv:60,tech:150,depot:25,mall:120,sky:220,hotel:40,factory:100};
+const TOOLS={depot:['📦 Warehouse',800],hwy:['🛣 Highway',150,1000],mall:['🛍 Mall',5000,1000],sky:['🌆 Skyscraper',9000,2000],hotel:['🏨 Hotel',3000,1000],factory:['🏗 Factory',2500,300],museum:['🏛 Museum',2500,1000],gardens:['🌷 Gardens',1200,300],move:['✋ Info',0],road:['🛣 Road',20],avenue:['🛤 Avenue',60],home:['🏠 Home',200],shop:['🏪 Shop',300],work:['🏭 Industry',2000],park:['🌳 Park',150],power:['⚡ Power',1500],doze:['🚜 Clear',10],police:['🚓 Police',1000,300],fire:['🚒 Fire',1000,300],school:['🏫 School',1200,300],tower:['🏢 Office',3000,1000],arena:['🏟 Stadium',6000,2000],hospital:['🏥 Hospital',2500,1000],solar:['☀️ Solar',900],plaza:['⛲ Plaza',400],round:['🔄 Circle',120],bus:['🚌 Bus',300,300],train:['🚉 Station',3000,1000],water:['💧 Water',800],sewage:['🚽 Sewage',900],waste:['🗑 Waste',700],port:['⚓ Port',5000,1000],airport:['✈️ Airport',12000,2000],blvd:['🌲 Boulevard',90],apart:['🏬 Units',900,300],market:['🧺 Market',600],farm:['🌾 Farm',350],clinic:['🩺 Clinic',800,300],library:['📚 Library',700,300],uni:['🎓 Uni',4000,2000],field:['⚽ Oval',2000],cinema:['🎬 Cinema',1200,1000],wind:['🌬 Wind',700]};
+const SIZE={power:2,school:2,hospital:2,arena:3,airport:4,uni:2,field:2,waterfront:2,bigpark:4,conv:3,medical:3,campus:3,tech:3,metro:2,mall:3,factory:3,gardens:3,sky:2,hotel:2,museum:2};
+const $=id=>document.getElementById(id);
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.6));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.outputEncoding=THREE.sRGBEncoding;
+document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color();S.fog=new THREE.Fog(0,45,110);
+const C=new THREE.PerspectiveCamera(45,1,.1,200);
+const hemi=new THREE.HemisphereLight(0xbfdcff,0x4a5a35,.6),sun=new THREE.DirectionalLight(0xfff0d8,1.3);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
+Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:90});
+S.add(hemi,sun);
+
+function tex(brick){
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ g.fillStyle='#eee';g.fillRect(0,0,64,64);
+ for(let i=0;i<900;i++){const v=185+Math.random()*70|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*64,Math.random()*64,2,2)}
+ if(brick){g.fillStyle='#aaa';for(let y=0;y<64;y+=8){g.fillRect(0,y,64,1);for(let x=(y/8%2)*8;x<64;x+=16)g.fillRect(x,y,1,8)}}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+const noise=tex(),bricks=tex(true),BRICK=['#c98f73','#a9573f','#8b5142','#8a3f32'];
+const mats={};
+const mat=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),map:BRICK.includes(c)?bricks:noise,roughness:c=='#2d6f91'?.2:.85}));
+function panes(night){
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=night?'#000':'#e8e4da';g.fillRect(0,0,64,64);
+ for(let i=0;i<5;i++){g.fillStyle=night?(Math.random()<.55?'#ffd27a':'#050505'):['#24435c','#2f5874','#1b3247'][i%3];g.fillRect(i*13+2,6,9,52)}
+ return new THREE.CanvasTexture(c);
+}
+const glass=new THREE.MeshStandardMaterial({map:panes(),emissiveMap:panes(true),roughness:.08,metalness:.6,emissive:0xffffff,emissiveIntensity:0});
+const BOX=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(.5,.5,1,10),CONE=new THREE.ConeGeometry(.72,1,4),BALL=new THREE.IcosahedronGeometry(.5,1);
+function part(g,geo,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(geo,typeof m=='string'?mat(m):m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+const pos=i=>i-N/2+.5;
+const OLD={m:19,a:3,w:5,p:0,ponds:[]};let seed=OLD,best0=0,bought=0;
+const newSeed=()=>({hill:1,m:16+Math.random()*3|0,a:1+Math.random()*3,w:3+Math.random()*4,p:Math.random()*6,ponds:Array.from({length:2+Math.random()*4|0},()=>[Math.random()*N|0,Math.random()*N|0,1+Math.random()*1.5])});
+const river=z=>seed.m+Math.round(seed.a*Math.sin(z/seed.w+seed.p)),isWater=(x,z)=>x==river(z)||x==river(z)+1||seed.ponds.some(([a,b,q])=>Math.hypot(x-a,z-b)<q);
+const H=(x,z)=>{if(!seed.hill||Math.abs(x-river(z))<4||seed.ponds.some(([a,b,q])=>Math.hypot(x-a,z-b)<q+1.5))return 0;
+ const v=Math.sin(x/3.4+seed.p)+Math.cos(z/4.1+seed.p*2);return v>1.2?.44:v>.4?.22:0};
+const margin=()=>Math.max(0,(best0>=2000?0:best0>=1000?3:6)-bought),inLand=(x,z)=>x>=margin()&&z>=margin()&&x<N-margin()&&z<N-margin();
+
+const gc=document.createElement('canvas');gc.width=gc.height=N*16;const gx=gc.getContext('2d');
+const FLAT=new THREE.PlaneGeometry(1,1);
+const ripple=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#888';g.fillRect(0,0,64,64);for(let i=0;i<120;i++){g.fillStyle=Math.random()<.5?'#aaa':'#666';g.fillRect(Math.random()*64,Math.random()*64,8,2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+const wet3=new THREE.MeshStandardMaterial({color:0x1d5670,roughness:.08,metalness:.35,bumpMap:ripple,bumpScale:.03,transparent:true,opacity:.92});
+const water=new THREE.Group();
+function terrain(){
+ gc.width=gc.height=N*32;water.clear();if(!water.parent)S.add(water);
+ for(let x=0;x<N;x++)for(let z=0;z<N;z++){const w=isWater(x,z),X=x*32,Z=z*32;gx.fillStyle=w?'#2b5a63':'#6d8f45';gx.fillRect(X,Z,32,32);
+  for(let i=0;i<70;i++){gx.fillStyle=['#5c7d38','#7c9d50','#87a35a','#4f6f33','#8f8a55'][i%5]+(w?'30':'90');gx.fillRect(X+Math.random()*31,Z+Math.random()*31,2,2+Math.random()*2)}
+  if(w){const q=new THREE.Mesh(FLAT,wet3);q.rotation.x=-Math.PI/2;q.position.set(x-N/2+.5,.008,z-N/2+.5);q.receiveShadow=true;water.add(q)}
+  else [[1,0,26,0,6,32],[-1,0,0,0,6,32],[0,1,0,26,32,6],[0,-1,0,0,32,6]].forEach(([a,b,i,j,W,H])=>{if(isWater(x+a,z+b)){gx.fillStyle='#c2ae7c';gx.fillRect(X+i,Z+j,W,H)}});
+  if(!inLand(x,z)){gx.fillStyle='#10202866';gx.fillRect(X,Z,32,32)}
+  const y=H(x,z);if(y){const q=part(water,BOX,inLand(x,z)?((x+z)%2?'#6c8f47':'#739650'):'#4d6440',x-N/2+.5,y/2-.004,z-N/2+.5,1,y,1);q.castShadow=false}}
+}
+terrain();
+const gt=new THREE.CanvasTexture(gc);gt.encoding=THREE.sRGBEncoding;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshStandardMaterial({map:gt,roughness:.8}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+part(S,BOX,'#59743c',0,-.3,0,160,.5,160).castShadow=false;
+function tree(g,x,z,s){s*=.75;
+ const kind=Math.abs(Math.round((g.position.x+x)*7+(g.position.z+z)*13))%6;
+ if(kind==1){part(g,CYL,'#6b4a2f',x,.08*s,z,.06,.17*s,.06);[[.36,.22],[.28,.38],[.19,.52]].forEach(([w,y])=>part(g,CONE,'#2e5230',x,y*s,z,w*s,.22*s,w*s));return}
+ if(kind==2){part(g,CYL,'#6b4a2f',x,.1*s,z,.05,.2*s,.05);part(g,BALL,'#4f7a32',x,.45*s,z,.2*s,.6*s,.2*s);return}
+ if(kind==3){part(g,BALL,'#5b8a3a',x,.1*s,z,.3*s,.22*s,.3*s);part(g,BALL,'#d9486a',x+.08*s,.18*s,z,.07*s,.07*s,.07*s);return}part(g,CYL,'#6b4a2f',x,.12*s,z,.07,.25*s,.07);part(g,BALL,'#3d6b2f',x,.36*s,z,.34*s,.34*s,.34*s);part(g,BALL,'#3d6b2f',x+.07*s,.48*s,z-.04*s,.26*s,.3*s,.26*s);part(g,BALL,'#3d6b2f',x-.07*s,.45*s,z+.06*s,.22*s,.22*s,.22*s)}
+const GABLE=(()=>{const h=new THREE.Shape();h.moveTo(-.5,0);h.lineTo(.5,0);h.lineTo(0,1);const q=new THREE.ExtrudeGeometry(h,{depth:1,bevelEnabled:false});q.translate(0,0,-.5);return q})();
+const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,12,32,32,32);q.addColorStop(0,'rgba(0,0,0,.45)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})})();
+const lampM=new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffd27a,emissiveIntensity:0}),sigA=new THREE.MeshBasicMaterial(),sigB=new THREE.MeshBasicMaterial();
+function windows(g,y,w,d){part(g,BOX,glass,0,y,0,w+.02,.11,d*.7);part(g,BOX,glass,0,y,0,w*.7,.11,d+.02)}
+function model(t,x,z,v){
+ const g=new THREE.Group();g.position.set(pos(x),H(x,z),pos(z));
+ const site=map[x+','+z];
+ if(site&&site.build){const n=site.s||1,o=(n-1)/2;if(site.build>(site.bt||2)/2){g.position.x+=o;g.position.z+=o;part(g,BOX,'#8a6a3f',0,.03,0,n*.94,.05,n*.94);[-.25,.25].forEach(a=>part(g,BOX,'#aab0b3',a*n,.08,0,.08,.08,n*.8));part(g,BOX,'#e8a32c',.3*n,.14,.3*n,.2,.14,.12);S.add(g);return g}g.position.x+=o;g.position.z+=o;part(g,BOX,'#8a6a3f',0,.03,0,n*.94,.05,n*.94);
+  [-.3,.3].forEach(a=>[-.3,.3].forEach(b=>part(g,BOX,'#d99a21',a*n,.25,b*n,.03,.45,.03)));part(g,BOX,'#aab0b3',0,.22,0,n*.62,.04,n*.62);
+  part(g,BOX,'#e8a32c',.4*n,.6,-.4*n,.05,1.2,.05);part(g,BOX,'#e8a32c',.15*n,1.2,-.4*n,.6*n,.04,.04);part(g,BOX,'#333333',-.1*n,1,-.4*n,.01,.4,.01);S.add(g);return g}
+ if(t=='carpark'){part(g,BOX,'#55595e',0,.03,0,.96,.05,.96);[-.3,0,.3].forEach((a,i)=>{part(g,BOX,'#eeeeee',a,.058,0,.02,.004,.8);part(g,BOX,['#c2412f','#2b5fa8','#eeeeee'][i],a+.14,.1,-.2+i*.2,.1,.07,.2)})}else if(t=='tram'){part(g,BOX,'#b9b4a4',0,.02,0,.96,.04,.96);part(g,BOX,glass,0,.18,-.15,.6,.28,.04);part(g,BOX,'#c2412f',0,.34,-.05,.7,.04,.3);[.2,.32].forEach(a=>part(g,BOX,'#555b60',0,.045,a,1,.01,.02))}else if(t=='metrostn'){part(g,BOX,'#b9b4a4',0,.02,0,.96,.04,.96);part(g,BOX,glass,0,.2,0,.44,.34,.44);part(g,BOX,'#e8a32c',0,.4,0,.56,.05,.56)}else if(t=='substation'||t=='battery'){part(g,BOX,'#b9b4a4',0,.02,0,.96,.04,.96);[-.2,.2].forEach(a=>{if(t=='battery')part(g,BOX,'#eeeeee',a,.18,0,.3,.28,.6);else{part(g,BOX,'#777d80',a,.16,0,.22,.24,.3);part(g,CYL,'#c2412f',a,.36,0,.05,.18,.05)}})}else if(t=='recycle'||t=='treatment'){part(g,BOX,'#b9b4a4',0,.02,0,.96,.04,.96);if(t=='recycle'){part(g,BOX,'#1f7a5c',-.15,.2,0,.55,.36,.7);[0,1,2].forEach(i=>part(g,BOX,['#2b5fa8','#d99a21','#c2412f'][i],.32,.1,i*.24-.24,.18,.18,.18))}else{[-.22,.22].forEach(a=>{part(g,CYL,'#d5d8d6',a,.12,-.15,.4,.2,.4);part(g,CYL,'#3fb6d3',a,.23,-.15,.33,.02,.33)});part(g,BOX,'#f1eee6',0,.16,.25,.6,.28,.26)}}else if(t=='sem'){part(g,BOX,'#e8a32c',0,.24,0,.82,.48,.6);windows(g,.2,.82,.6);part(g,BOX,'#222a30',0,.5,0,.86,.05,.64);part(g,CYL,'#c2412f',.25,.8,0,.04,.56,.04);part(g,BALL,'#c2412f',.25,1.1,0,.12,.12,.12)}else if(['high','tafe','research','ed'].includes(t)){part(g,BOX,{high:'#c98f73',tafe:'#7f9fb5',research:'#d5d8d6',ed:'#f1eee6'}[t],0,.26,0,.84,.52,.62);windows(g,.18,.84,.62);windows(g,.4,.84,.62);part(g,BOX,'#4b5258',0,.55,0,.88,.06,.66);if(t=='ed'){part(g,BOX,'#c2412f',0,.6,0,.34,.03,.1);part(g,BOX,'#c2412f',0,.6,0,.1,.03,.34)}else if(t=='research')part(g,BALL,glass,.22,.66,0,.3,.26,.3);else part(g,BOX,t=='high'?'#e8a32c':'#1f7a5c',0,.32,.33,.3,.1,.04)}else if(PROJ[t]){projectModel(g,t,x,z)}else if(t=='road'){
+  part(g,BOX,'#8d918f',0,.02,0,1,.05,1);
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>type(x+d[0],z+d[1])=='road');
+  const c=map[x+','+z],W=c.hw?1:c.w?.94:.66,col=c.j?'#5a3a38':c.hw?'#22262b':eraNow()===0?'#8a6a47':eraNow()===1?'#55504a':'#34383c';
+  if(c.acc){part(g,CONE,'#e8a32c',-.15,.16,.1,.14,.2,.14);part(g,CONE,'#e8a32c',.18,.16,-.12,.14,.2,.14)}
+  if(c.hw)dirs.forEach(([a,b])=>[-.46,.46].forEach(o=>part(g,BOX,'#d5d8d6',a*.3+(b?o:0),.1,b*.3+(a?o:0),a?.4:.03,.08,b?.4:.03)));
+  const bend=dirs.length==2&&dirs[0][0]!=-dirs[1][0]&&!c.r;
+  if(bend){const a=dirs[0][0]+dirs[1][0],b=dirs[0][1]+dirs[1][1],from=Math.atan2(b,-a)-Math.PI/4;
+   [[.5-W/2,.5+W/2,col,.062],[.49,.51,'#e8e2c4',.066]].forEach(([i,o,m,y])=>{part(g,new THREE.RingGeometry(i,o,14,1,from,Math.PI/2),m,a*.5,y,b*.5,1,1,1).rotation.x=-Math.PI/2})}
+  else part(g,BOX,col,0,.035,0,W,.05,W);
+  (bend?[]:dirs).forEach(([a,b])=>{part(g,BOX,col,a*.33,.035,b*.33,a?.34:W,.05,b?.34:W);part(g,BOX,c.w?'#e0b33c':'#e8e2c4',a*.3,.065,b*.3,a?.2:.035,.005,b?.2:.035)});
+  if(high()&&!(eraNow()<1)&&!bend&&!c.hw&&!c.r){
+   if(dirs.length>2&&!(eraNow()<2))dirs.forEach(([a,b])=>[-.2,-.07,.06,.19].forEach(o=>part(g,BOX,'#eeeeee',a*.4+(b?o:0),.063,b*.4+(a?o:0),a?.12:.07,.004,b?.12:.07)));
+   else if(dirs.length==2&&!c.w){const h=!!dirs[0][0];[-.34,.34].forEach(o=>part(g,BOX,'#c9c6bc',h?0:o,.06,h?o:0,h?1:.03,.035,h?.03:1))}}
+  if((x+z)%2==0&&!c.hw&&eraNow()!==0){part(g,CYL,'#555b60',.44,.22,.44,.025,.38,.025);part(g,BOX,lampM,.42,.42,.42,.07,.04,.07)}
+  if(dirs.length>2&&!c.r&&!(eraNow()<2))[[.4,-.4,sigA],[-.4,.4,sigB]].forEach(([a,b,m])=>{part(g,CYL,'#222a30',a,.19,b,.03,.34,.03);part(g,BOX,m,a,.39,b,.07,.1,.07)});
+  if(!(eraNow()<2)&&dirs.length==2&&!bend&&!c.w&&!isWater(x,z)&&(x*7+z*3)%4==0){const h=!!dirs[0][0];part(g,BOX,['#c2412f','#2b5fa8','#eeeeee'][(x+z)%3],h?0:.4,.09,h?.4:0,h?.22:.11,.08,h?.11:.22)}
+  if(c.b){tree(g,.42,.42,.8);tree(g,-.42,-.42,.8);tree(g,.42,-.42,.8);tree(g,-.42,.42,.8)}
+  if(c.r){part(g,CYL,'#c9c6bc',0,.075,0,.38,.04,.38);tree(g,0,0,.6)}
+  if(isWater(x,z)){part(g,BOX,'#c9c6bc',.47,.12,0,.05,.14,1);part(g,BOX,'#c9c6bc',-.47,.12,0,.05,.14,1)}
+ }else if(t=='home'&&map[x+','+z].l>1){
+  const h=map[x+','+z].l*.55,col=['#e8dcc4','#c98f73','#b9c7cc','#f1eee6'][v%4];
+  part(g,BOX,col,0,h/2,0,.66,h,.58);for(let y=.17;y<h;y+=.22)windows(g,y,.66,.58);
+  part(g,BOX,'#4b5258',0,h+.03,0,.7,.06,.62);part(g,BOX,'#aab0b3',-.14,h+.12,.08,.18,.12,.18);tree(g,.38,.38,.7);
+ }else if(t=='home'){
+  const wall=['#e8dcc4','#c98f73','#b9c7cc','#f1eee6'][v%4],roof=['#8a3f32','#4a4f57','#6d5140'][v%3];
+  part(g,BOX,wall,-.06,.2,-.05,.56,.4,.48);
+  part(g,GABLE,roof,-.06,.4,-.05,.66,.28,.56);part(g,BOX,'#8b5142',.08,.62,-.12,.07,.16,.07);
+  windows(g,.22,.56,.48);
+  part(g,BOX,wall,.29,.12,.08,.18,.24,.3);part(g,BOX,'#555b60',.29,.25,.08,.22,.03,.34);
+  part(g,BOX,'#70452c',-.06,.1,.2,.1,.2,.02);tree(g,-.32,.32,.8);
+ }else if(t=='shop'){
+  const h=.5+(v%3)*.28;
+  part(g,BOX,['#d9d2c3','#a9573f','#7f96a3'][v%3],0,h/2,0,.76,h,.68);
+  for(let y=.17;y<h;y+=.26)windows(g,y,.76,.68);
+  part(g,BOX,['#c2412f','#1f7a5c','#d99a21'][v%3],0,.3,.39,.7,.05,.14);
+  part(g,BOX,'#4b5258',0,h+.03,0,.8,.06,.72);part(g,BOX,'#aab0b3',.16,h+.11,-.1,.2,.1,.2);
+ }else if(t=='work'){
+  part(g,BOX,'#9aa1a5',-.08,.2,0,.68,.4,.78);
+  for(let i=-1;i<2;i++)part(g,BOX,'#596066',-.08,.44,i*.25,.68,.09,.13);
+  windows(g,.22,.68,.78);
+  part(g,CYL,'#8b5142',.34,.45,-.22,.14,.9,.14);part(g,CYL,'#ddd',.34,.82,-.22,.15,.08,.15);
+  part(g,CYL,'#b9bec0',.34,.18,.22,.22,.36,.22);
+ }else if(t=='park'){
+  part(g,BOX,'#4f8a3a',0,.02,0,.96,.04,.96);part(g,BOX,'#cbbd98',0,.045,0,.14,.01,.96);
+  part(g,CYL,'#5aa6c4',.25,.07,.02,.3,.06,.3);
+  const lv=map[x+','+z].lv||0;if(lv){part(g,BOX,'#4f8a3a',0,.019,0,1,.038,1);part(g,BOX,'#70452c',-.16,.08,.02,.05,.04,.18);part(g,BOX,'#cbbd98',0,.044,0,1,.008,.1)}
+  if(lv>1){[0,1,2,3,4,5].forEach(i=>part(g,BALL,['#d9486a','#e8a32c','#8a5ac2'][i%3],-.12+i*.05,.06,-.2,.05,.05,.05));tree(g,.02,.34,1.1)}
+  if(lv>2&&(x+z)%3==0){[-.1,.1].forEach(a=>[-.1,.1].forEach(b=>part(g,CYL,'#eee',a-.2,.14,b+.2,.025,.22,.025)));part(g,CONE,'#8a3f32',-.2,.31,.2,.34,.14,.34)}
+  [[-.3,-.3],[-.28,.28],[.3,-.32],[.3,.33]].forEach(p=>tree(g,p[0],p[1],1));
+ }else if(t=='police'||t=='fire'||t=='school'){
+  part(g,BOX,{police:'#3b5f8f',fire:'#b03a2e',school:'#d9b36c'}[t],0,.22,0,.8,.44,.6);windows(g,.24,.8,.6);
+  part(g,BOX,'#eee',0,.47,0,.84,.06,.64);part(g,BOX,'#ddd',.3,.68,0,.04,.4,.04);part(g,BOX,t=='police'?'#2b5fa8':'#c2412f',.38,.8,0,.15,.1,.02);
+ }else if(t=='tower'){
+  part(g,BOX,'#8fa9b8',0,1.1,0,.6,2.2,.6);for(let y=.2;y<2.2;y+=.22)windows(g,y,.6,.6);part(g,BOX,'#ccc',0,2.4,0,.05,.4,.05);
+ }else if(t=='arena'){
+  part(g,CYL,'#d5d8d6',0,.2,0,.98,.4,.98);part(g,CYL,'#4f8a3a',0,.41,0,.7,.02,.7);
+  [[-.4,-.4],[.4,-.4],[-.4,.4],[.4,.4]].forEach(q=>part(g,BOX,'#777d80',q[0],.45,q[1],.04,.9,.04));
+ }else if(t=='market'){
+  part(g,BOX,'#cbbd98',0,.02,0,.96,.04,.96);[[-.22,-.22,'#c2412f'],[.22,-.22,'#1f7a5c'],[-.22,.22,'#d99a21'],[.22,.22,'#2b5fa8']].forEach(([a,b,col])=>{part(g,BOX,'#70452c',a,.08,b,.26,.12,.2);part(g,CONE,col,a,.24,b,.28,.1,.28)});
+ }else if(t=='farm'){
+  part(g,BOX,'#8a6a3f',0,.02,0,.96,.04,.96);[-.3,-.1,.1,.3].forEach(a=>part(g,BOX,'#7da23f',-.1,.07,a,.66,.07,.08));part(g,BOX,'#a9573f',.34,.14,0,.2,.26,.3);
+ }else if(t=='clinic'||t=='library'||t=='cinema'){
+  part(g,BOX,{clinic:'#f1eee6',library:'#c98f73',cinema:'#4b3a5f'}[t],0,.22,0,.7,.44,.56);windows(g,.16,.7,.56);part(g,BOX,'#ddd',0,.46,0,.74,.05,.6);
+  if(t=='clinic'){part(g,BOX,'#c2412f',0,.5,0,.24,.02,.08);part(g,BOX,'#c2412f',0,.5,0,.08,.02,.24)}else if(t=='library')[-.24,0,.24].forEach(a=>part(g,CYL,'#eee',a,.2,.33,.06,.4,.06));else part(g,BOX,'#ffb020',0,.34,.31,.5,.14,.04);
+ }else if(t=='uni'){
+  part(g,BOX,'#a9573f',0,.2,.1,.86,.4,.5);windows(g,.2,.86,.5);part(g,BOX,'#d9d2c3',0,.45,-.2,.24,.9,.24);part(g,CONE,'#4a4f57',0,1.02,-.2,.3,.25,.3);tree(g,-.34,-.3,1);tree(g,.34,-.3,1);
+ }else if(t=='field'){
+  part(g,BOX,'#4f8a3a',0,.02,0,.96,.04,.96);part(g,BOX,'#eee',0,.042,0,.015,.005,.8);[-.42,.42].forEach(a=>{[-.1,.1].forEach(b=>part(g,BOX,'#eee',a,.14,b,.02,.24,.02));part(g,BOX,'#eee',a,.18,0,.02,.02,.2)});
+ }else if(t=='wind'){
+  part(g,CYL,'#eee',0,.7,0,.07,1.4,.07);[0,2.09,4.19].forEach(a=>part(g,BOX,'#eee',Math.sin(a)*.25,1.4+Math.cos(a)*.25,.06,.06,.5,.02).rotation.z=-a);
+ }else if(t=='mall'){
+  part(g,BOX,'#d9d2c3',0,.2,-.1,.94,.4,.66);windows(g,.14,.94,.66);part(g,BOX,glass,0,.42,-.1,.4,.08,.4);part(g,BOX,'#c2412f',0,.3,.25,.3,.12,.04);part(g,BOX,'#55595e',0,.02,.36,.94,.04,.24);
+ }else if(t=='sky'){
+  [[.8,.9,.45],[.62,.9,1.35],[.42,.8,2.2]].forEach(([w,h,y])=>{part(g,BOX,'#7f9fb5',0,y,0,w,h,w);for(let i=-.3;i<.4;i+=.22)windows(g,y+i,w,w)});part(g,CYL,'#ddd',0,2.9,0,.03,.6,.03);
+ }else if(t=='hotel'){
+  part(g,BOX,'#e8c9a0',-.1,.6,-.15,.7,1.2,.4);for(let y=.2;y<1.2;y+=.22)windows(g,y,.7,.4);part(g,BOX,'#3fb6d3',.15,.04,.28,.4,.04,.26);tree(g,-.3,.3,.8);
+ }else if(t=='museum'){
+  part(g,BOX,'#eee8da',0,.2,-.05,.86,.4,.6);[-.33,-.11,.11,.33].forEach(a=>part(g,CYL,'#fff',a,.2,.31,.06,.4,.06));part(g,BALL,'#6f9c94',0,.42,-.05,.4,.34,.4);
+ }else if(t=='gardens'){
+  part(g,BOX,'#4f8a3a',0,.02,0,.98,.04,.98);part(g,BOX,'#cbbd98',0,.045,0,.08,.01,.98);part(g,BOX,'#cbbd98',0,.045,0,.98,.01,.08);part(g,CYL,'#5aa6c4',0,.07,0,.22,.05,.22);
+  [[-.25,-.25],[.25,.25],[-.25,.25],[.25,-.25]].forEach(([a,b],i)=>{part(g,BALL,['#d9486a','#e8a32c','#8a5ac2','#eee'][i],a,.07,b,.2,.1,.2);tree(g,a*1.7,b*1.7,.6)});
+ }else if(t=='factory'){
+  part(g,BOX,'#8b9095',0,.18,.05,.94,.36,.7);for(let i=-2;i<3;i++)part(g,BOX,'#596066',i*.18,.39,.05,.12,.08,.7);[-.3,-.1].forEach(a=>part(g,CYL,'#8b5142',a,.55,-.36,.1,1.1,.1));part(g,CYL,'#d5d8d6',.3,.2,-.35,.22,.4,.22);
+ }else if(t=='depot'){
+  part(g,BOX,'#8d918f',0,.02,0,.98,.04,.98);part(g,BOX,'#b9c7cc',-.05,.2,-.1,.8,.36,.6);part(g,BOX,'#596066',-.05,.4,-.1,.84,.05,.64);[-.25,0,.25].forEach(a=>part(g,BOX,'#444a50',a-.05,.12,.21,.16,.2,.02));
+ }else if(t=='port'){
+  part(g,BOX,'#8d918f',0,.04,0,.98,.08,.98);[0,1,2,3].forEach(i=>part(g,BOX,['#c2412f','#2b5fa8','#d99a21','#1f7a5c'][i],-.25+(i%2)*.3,.15,i<2?-.2:.15,.26,.14,.16));
+  part(g,BOX,'#d99a21',.32,.45,0,.06,.8,.06);part(g,BOX,'#d99a21',.1,.85,0,.55,.05,.05);
+ }else if(t=='airport'){
+  part(g,BOX,'#55595e',0,.03,0,.98,.06,.98);part(g,BOX,'#e8e2c4',0,.065,.22,.8,.005,.04);part(g,BOX,'#d5d8d6',-.1,.2,-.25,.6,.3,.3);windows(g,.2,.6,.3);part(g,CYL,'#d5d8d6',.34,.4,-.28,.1,.75,.1);part(g,BOX,glass,.34,.82,-.28,.2,.14,.2);
+ }else if(t=='bus'){
+  part(g,BOX,'#b9b4a4',0,.02,0,.96,.04,.96);part(g,BOX,glass,0,.18,-.1,.5,.28,.04);part(g,BOX,'#1f7a5c',0,.34,0,.58,.04,.3);
+ }else if(t=='train'){
+  part(g,BOX,'#a9573f',0,.22,-.2,.9,.44,.4);windows(g,.22,.9,.4);part(g,BOX,'#4a4f57',0,.46,-.2,.96,.06,.46);
+  [.2,.36].forEach(a=>part(g,BOX,'#555b60',0,.04,a,1,.03,.03));part(g,BOX,'#e8e2c4',0,.14,.28,.7,.18,.18);
+ }else if(t=='water'||t=='sewage'){
+  part(g,BOX,'#b9b4a4',0,.02,0,.96,.04,.96);[-.22,.22].forEach(a=>{part(g,CYL,'#aab0b3',a,.14,0,.4,.24,.4);part(g,CYL,t=='water'?'#2d6f91':'#6d7a48',a,.27,0,.34,.02,.34)});
+ }else if(t=='waste'){
+  part(g,BOX,'#596066',-.14,.18,0,.6,.36,.7);[0,1,2].forEach(i=>part(g,BOX,['#1f7a5c','#d99a21','#2b5fa8'][i],.33,.1,i*.24-.24,.18,.18,.18));
+ }else if(t=='hospital'){
+  part(g,BOX,'#f1eee6',0,.34,0,.82,.68,.64);windows(g,.2,.82,.64);windows(g,.46,.82,.64);
+  part(g,BOX,'#c2412f',0,.7,0,.34,.03,.1);part(g,BOX,'#c2412f',0,.7,0,.1,.03,.34);
+ }else if(t=='solar'){
+  part(g,BOX,'#b9b4a4',0,.02,0,.96,.04,.96);
+  [-.3,0,.3].forEach(a=>{part(g,BOX,glass,0,.16,a,.86,.03,.22).rotation.x=.45;part(g,BOX,'#777d80',0,.08,a,.05,.14,.05)});
+ }else if(t=='plaza'){
+  part(g,BOX,'#cbbd98',0,.03,0,.96,.04,.96);part(g,CYL,'#aab0b3',0,.09,0,.46,.1,.46);part(g,CYL,'#5aa6c4',0,.15,0,.38,.03,.38);part(g,CYL,'#eee',0,.27,0,.07,.28,.07);
+  [[-.36,-.36],[.36,.36]].forEach(q=>tree(g,q[0],q[1],.8));
+ }else if(t=='power'){
+  part(g,BOX,'#d5d8d6',-.12,.2,.1,.6,.4,.6);windows(g,.2,.3,.3);
+  [-.22,.14].forEach(a=>{part(g,CYL,'#c4c8c6',a+.14,.55,-.28,.24,.7,.24);part(g,CYL,'#c2412f',a+.14,.86,-.28,.25,.07,.25)});
+ }
+ if(map[x+','+z].f)[-.15,.1,.22].forEach((a,i)=>part(g,CONE,i%2?'#ffb020':'#ff5a10',a,.75,a/2,.22,.5,.22));
+
+ {const c=map[x+','+z];
+  if(t=='home'&&c.th&&(c.l||1)<2){g.clear();[-.3,0,.3].forEach((a,i)=>{part(g,BOX,['#c98f73','#e8dcc4','#b9c7cc'][(i+v)%3],a,.2,-.05,.28,.4,.5);part(g,GABLE,'#4a4f57',a,.4,-.05,.3,.16,.52);part(g,BOX,'#70452c',a,.08,.21,.07,.16,.02)})}
+  if(t=='home'&&c.mx){part(g,BOX,'#c2412f',0,.2,.34,.72,.05,.14);part(g,BOX,glass,0,.1,.28,.64,.16,.04)}
+  if(PROJ[t]==null&&!['road','park','gardens','field','plaza','farm','solar','wind','carpark'].includes(t)){
+   if(c.st===0){part(g,BOX,'#a9573f',.24,.6,-.2,.07,.22,.07);part(g,BOX,'#a9573f',-.24,.6,-.2,.07,.22,.07);part(g,BOX,'#d9c9a3',0,.03,0,.84,.06,.7)}
+   if(c.st===2){part(g,BOX,'#eeeeee',0,.03,0,.86,.05,.74);part(g,BOX,glass,.3,.2,.32,.14,.36,.06)}
+   if(c.her){part(g,CYL,'#e8c65a',.42,.12,.42,.04,.24,.04);part(g,BALL,'#e8c65a',.42,.28,.42,.1,.1,.1)}
+   if(c.worn)[[-.3,.34],[.34,-.1]].forEach(q=>part(g,BOX,'#6b5a45',q[0],.05,q[1],.2,.1,.14))}}
+ if(t=='road')ramp(g,x,z);detail(g,t,x,z,v);
+ const s=map[x+','+z].s||1,body=new THREE.Group();[...g.children].forEach(o=>body.add(o));g.add(body);
+ if(s>1){body.scale.set(s*.96,[1,1,1.3,1.6,1.4][s],s*.96);g.position.x+=(s-1)/2;g.position.z+=(s-1)/2}else if(t=='home'||t=='shop')body.scale.y=.75;
+ if(t=='home'){const c=map[x+','+z];if((c.l||1)<2){if(v%3==1)part(body,BOX,'#b9c7cc',-.2,.55,-.05,.24,.3,.3);if(v%3==2)part(body,BOX,'#8a3f32',.28,.2,-.25,.22,.4,.26);body.rotation.y=Math.PI/2*(v%4)}if(c.dead)body.traverse(o=>{if(o.isMesh)o.material=mat('#55524e')});else if(c.lux){part(body,BOX,'#eee',.28,.02,-.3,.3,.04,.24);part(body,BOX,'#3fb6d3',.28,.045,-.3,.24,.01,.18)}}
+ if(!['road','part','park','gardens','field','plaza','farm'].includes(t)){const q=new THREE.Mesh(FLAT,blob);q.rotation.x=-Math.PI/2;q.position.y=.012;q.scale.set(1.25*s,1.25*s,1);g.add(q)}
+ S.add(g);return g;
+}
+
+let map,money,day,playing=false,tool='move',stats={pop:0,jobs:0,happy:70,note:''},meshes={};
+const type=(x,z)=>map&&map[x+','+z]?map[x+','+z].t:null;
+const dirty=new Set(),blocks={},blockOf=k=>{const [x,z]=k.split(',');return (x/7|0)+','+(z/7|0)},flat=new WeakMap();
+function merge(roots){
+ const by=new Map();roots.forEach(g=>{g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const key=o.material.uuid+o.castShadow;if(!by.has(key))by.set(key,{m:o.material,c:o.castShadow,l:[]});by.get(key).l.push(o)})});
+ const out=new THREE.Group(),v=new THREE.Vector3(),nm=new THREE.Matrix3();
+ by.forEach(({m,c,l})=>{
+  const src=l.map(o=>{let q=flat.get(o.geometry);if(!q)flat.set(o.geometry,q=o.geometry.index?o.geometry.toNonIndexed():o.geometry);return q});
+  const size=src.reduce((n,q)=>n+q.attributes.position.count,0),P=new Float32Array(size*3),Q=new Float32Array(size*3),U=new Float32Array(size*2);let at=0;
+  l.forEach((o,i)=>{const q=src[i],p=q.attributes.position,n=q.attributes.normal;nm.getNormalMatrix(o.matrixWorld);
+   for(let j=0;j<p.count;j++,at++){v.fromBufferAttribute(p,j).applyMatrix4(o.matrixWorld).toArray(P,at*3);v.fromBufferAttribute(n,j).applyMatrix3(nm).normalize().toArray(Q,at*3);U[at*2]=q.attributes.uv.getX(j);U[at*2+1]=q.attributes.uv.getY(j)}});
+  const geo=new THREE.BufferGeometry();[['position',P,3],['normal',Q,3],['uv',U,2]].forEach(([k,a,n])=>geo.setAttribute(k,new THREE.BufferAttribute(a,n)));
+  const mesh=new THREE.Mesh(geo,m);mesh.castShadow=c;mesh.receiveShadow=true;out.add(mesh)});
+ return out;
+}
+function bake(){
+ if(!dirty.size)return;
+ const groups={};for(const k in meshes){const id=blockOf(k);if(!dirty.has(id))continue;const g=meshes[k];if(g.scale.y<1)S.add(g);else{S.remove(g);(groups[id]=groups[id]||[]).push(g)}}
+ dirty.forEach(id=>{if(blocks[id]){blocks[id].children.forEach(o=>o.geometry.dispose());S.remove(blocks[id]);delete blocks[id]}if(groups[id])S.add(blocks[id]=merge(groups[id]))});
+ dirty.clear();
+}
+function draw(x,z){
+ const k=x+','+z;if(meshes[k]){S.remove(meshes[k]);delete meshes[k]}dirty.add(blockOf(k));
+ const c=map[k];if(c){meshes[k]=model(c.t,x,z,c.v);S.remove(meshes[k])}
+}
+const wild=new THREE.Group();S.add(wild);
+for(let i=0;i<220;i++){const x=(Math.random()-.5)*50,z=(Math.random()-.5)*50;if(Math.abs(x)>14.6||Math.abs(z)>14.6)tree(wild,x,z,1+Math.random())}
+for(let i=0;i<34;i++){const a=i/34*Math.PI*2,d=27+Math.random()*7,h=4+Math.random()*7;part(wild,BALL,i%3?'#4f6b3a':'#6d735f',Math.cos(a)*d,-.5,Math.sin(a)*d,8+Math.random()*6,h,8+Math.random()*6)}
+wild.traverse(o=>o.castShadow=false);
+
+let ac;
+function beep(f){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}catch(e){}}
+
+function build(x,z){
+ if(x<0||z<0||x>=N||z>=N)return;
+ if(tool!='doze'&&!inLand(x,z)){stats.note='That land unlocks as you grow';return hud()}
+ if(tool!='doze'&&!avail(tool)){stats.note=`Arrives in the ${ERAS[ERA_OF[tool]][0]}`;return hud()}
+ if(eraNow()===undefined&&(TOOLS[tool][2]||0)>best){stats.note=`Unlocks at ${TOOLS[tool][2]} residents`;return hud()}
+ if(tool=='doze'&&type(x,z)=='part')[x,z]=map[x+','+z].a.split(',').map(Number);
+ const n=SIZE[tool];
+ if(PROJ[tool]&&blocked(x,z)){stats.note=blocked(x,z);return hud()}
+ if(PROJ[tool]&&!councilVote(PROJ[tool][0]))return;
+ if(n){
+  const cells=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)cells.push([x+i,z+j]);
+  if(cells.some(([a,b])=>a>=N||b>=N||map[a+','+b]||isWater(a,b)||H(a,b)!=H(x,z))){stats.note=`Needs a clear ${n}×${n} space`;return hud()}
+  if(money<TOOLS[tool][1]){stats.note='Not enough money';return hud()}
+  money-=TOOLS[tool][1];cells.forEach(q=>map[q]={t:'part',a:x+','+z});map[x+','+z]={t:tool,v:0,p:0,s:n,build:n*n*2,bt:n*n*2,st:eco.style??1};
+  draw(x,z);meshes[x+','+z].scale.y=.05;beep(440);calc();hud();return save();
+ }
+ const k=x+','+z,c=map[k];
+ if(tool=='doze'){if(c&&c.her){stats.note='Heritage buildings are protected';return hud()}if(!c||money<10)return;money-=10;delete map[k];Object.keys(map).forEach(q=>{if(map[q].a==k)delete map[q]})}
+ else{
+  if(tool=='port'&&!c&&!isWater(x+1,z)&&!isWater(x-1,z)){stats.note='Ports go beside the river';return hud()}
+  if(tool=='hwy'&&c&&c.t=='road'&&!c.hw){if(money<110)return;money-=110;c.w=1;c.hw=1}
+  else if(tool=='round'){if(!c||c.t!='road'||c.r||money<120)return;money-=120;c.r=1}
+  else if(tool=='avenue'&&c&&c.t=='road'&&!c.w){const up=isWater(x,z)?200:40;if(money<up)return;money-=up;c.w=1}
+  else{
+  if(c)return;
+  if(isWater(x,z)&&tool!='road'&&tool!='avenue'&&tool!='hwy'){stats.note='Only roads can cross the river';return hud()}
+  const cost=Math.round(TOOLS[tool][1]*(isWater(x,z)?5:1+H(x,z)*2));
+  if(money<cost){stats.note='Not enough money';return hud()}
+  money-=cost;map[k]={t:tool=='avenue'?'road':tool,v:Math.random()*12|0,p:0};if(map[k].t!='road')map[k].build=map[k].bt=4;if(tool=='avenue')map[k].w=1;if(tool=='apart'){map[k].t='home';map[k].l=2}if(tool=='dorm'){map[k].t='home';map[k].dorm=1}if(tool=='town'){map[k].t='home';map[k].th=1}if(tool=='mixed'){map[k].t='home';map[k].mx=1}map[k].st=eco.style??1;if(tool=='blvd'){map[k].t='road';map[k].b=1}if(tool=='hwy'){map[k].t='road';map[k].w=1;map[k].hw=1}
+  }
+ }
+ draw(x,z);if(!c&&meshes[k])meshes[k].scale.y=.05;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{if(type(x+a,z+b)=='road')draw(x+a,z+b)});
+ beep(tool=='doze'?160:440);calc();hud();save();
+}
+
+function calc(){
+ const all=Object.entries(map).map(([k,c])=>{const [x,z]=k.split(',').map(Number);return{c,x,z}});
+ let power=Math.floor((all.filter(a=>a.c.t=='power'&&roadsBy(a.x,a.z).length&&!a.c.build).length*30+all.filter(a=>a.c.t=='solar'&&roadsBy(a.x,a.z).length&&!a.c.build).length*12+all.filter(a=>a.c.t=='wind'&&roadsBy(a.x,a.z).length&&!a.c.build).length*8)*(eco.ev=='heatwave'?.8:eco.ev=='blackout'?.5:1)*lineLoss(all)*(eco.region&&eco.region.grid?1.2:1)+(eraNow()===0?1e6:0)*(eco.green?1.25:1)),pop=0,jobs=0,happy=0,homes=0,noRoad=0,noPower=0,upkeep=0;
+ all.forEach(a=>{
+  const t=a.c.t;
+  if(t=='police'||t=='fire'||t=='school'||t=='hospital')upkeep+=20;if(t=='solar')upkeep+=8;upkeep+={sem:40,high:20,tafe:25,research:60,ed:35,substation:4,battery:6,recycle:15,treatment:25,clinic:10,library:8,uni:40,cinema:5,field:4,wind:4}[t]||0;if(t=='water'||t=='sewage'||t=='waste')upkeep+=12;if(t=='bus')upkeep+=5;if(t=='train')upkeep+=30;if(t=='plaza')upkeep+=4;
+  if(t=='road')upkeep+=a.c.w?1:.5;else if(t=='park')upkeep+=3;else if(t=='power')upkeep+=40;
+  a.on=false;
+  a.road=roadsBy(a.x,a.z).length>0&&!a.c.broke&&!a.c.build;
+  if(a.c.f)return;
+  if(['home','shop','work','tower','market','farm'].includes(t)||JOBS[t]){
+   if(!a.road)noRoad++;
+   else if(power<1&&!a.c.np)noPower++;
+   else{if(!a.c.np)power--;a.on=true;if(t=='shop')jobs+=12;if(t=='work')jobs+=30;if(t=='tower')jobs+=80;if(t=='market')jobs+=20;if(t=='farm')jobs+=8;jobs+=JOBS[t]||0}
+  }
+ });
+ const civic=all.some(b=>b.c.t=='arena'&&b.road)?8:0;
+  const P=all.reduce((n,a)=>n+(a.c.t=='home'?a.c.p:0),0);
+  window.lack=[['🚓 Police',{police:300}],['🚒 Fire',{fire:300}],['🏫 Schools',{school:250,high:400,tafe:300,uni:600,campus:800}],['🩺 Health',{clinic:150,hospital:600,medical:1500,ed:300}],['💧 Water',{water:250,treatment:500}],['🚽 Sewage',{sewage:300}],['🗑 Waste',{waste:250,recycle:400}],['🌳 Parks',{park:200,plaza:250,field:400,gardens:900,bigpark:2000}],['📚 Libraries',{library:1200}],['🚌 Transit',{bus:500,train:1800,metro:4000}]].map(([name,kinds])=>{
+   const have=all.reduce((n,a)=>n+(a.road&&kinds[a.c.t]||0),0)*[.8,1,1.2][eco.svc??1]*(eco.recycle&&kinds.waste?1.3:eco.watch&&kinds.police?1.25:1)*(eco.ev=='drought'&&kinds.water?(eco.restrict?.92:.7):1)+(kinds.water&&eco.buyw?Math.ceil(P*.25):0)+(kinds.water&&eco.region&&eco.region.pipe?1500:0),biggest=Math.max(...Object.values(kinds));return{name,have,P,kinds,more:Math.ceil(Math.max(0,P-have)/biggest)}});
+  if(eraNow()!==undefined)window.lack=window.lack.filter(q=>Object.keys(q.kinds).some(avail));
+  const short=best>=300&&P?window.lack.reduce((n,q)=>n+Math.max(0,1-q.have/P)*3.5,0):0;
+ const byType0={};all.forEach(a=>(byType0[a.c.t]=byType0[a.c.t]||[]).push(a));
+ all.forEach(a=>a.cover=t=>(byType0[t]||[]).some(b=>b.road&&Math.abs(b.x-a.x)<=4&&Math.abs(b.z-a.z)<=4));
+ const byType={},grid=new Map();all.forEach(a=>{(byType[a.c.t]=byType[a.c.t]||[]).push(a);grid.set(a.x+a.z*N,a)});
+ envCalc(all);const within=(a,d)=>{const out=[];for(let x=Math.max(0,a.x-d);x<=Math.min(N-1,a.x+d);x++)for(let z=Math.max(0,a.z-d);z<=Math.min(N-1,a.z+d);z++){const b=grid.get(x+z*N);if(b)out.push(b)}return out};
+ all.filter(a=>a.c.t=='home').forEach(a=>{
+  const near=(t,r)=>(byType[t]||[]).some(b=>b.road&&Math.abs(b.x-a.x)<=r&&Math.abs(b.z-a.z)<=r);
+  const why=[],stats0=(stats.spend||0)*20;
+  [['park',3,12,'Parks nearby'],['plaza',2,8,'A plaza to meet at'],['field',3,8,'Sport at the oval'],['cinema',4,6,'A cinema close by'],['library',4,6,'The library'],['shop',3,5,'Local shops'],['market',3,6,'Fresh market food'],['work',2,-20,'Industry is too close'],['power',2,-10,'The power plant next door'],['waste',2,-12,'Smell from the waste depot'],['sewage',2,-12,'Sewage works smell'],['airport',7,-15,'Aircraft noise'],['arena',3,-6,'Stadium crowds'],['factory',4,-20,'A factory nearby'],['museum',5,7,'Museum nearby'],['gardens',4,12,'Beautiful gardens'],['waterfront',8,8,'The waterfront'],['bigpark',8,10,'The great park'],['mall',4,6,'The mall']].forEach(([t,d,v,txt])=>{if(near(t,d))why.push([v,txt])});
+  const by=(d,f)=>within(a,d).some(b=>f(b.c));
+  if(by(1,c=>c.j))why.push([-8,'Traffic jam outside']);if(by(1,c=>c.b))why.push([6,'A leafy boulevard']);
+  if(best>=300)[['Police',a.cover('police')],['School',a.cover('school')||a.cover('uni')],['Doctor',a.cover('hospital')||a.cover('clinic')]].forEach(([n,ok])=>why.push(ok?[4,n+' nearby']:[-6,'No '+n.toLowerCase()+' nearby']));
+  if(a.cover('train'))why.push([5,'Train station']);else if(a.cover('bus'))why.push([3,'Bus stop']);
+  const big=Math.max(0,...(byType.park||[]).filter(b=>b.road&&Math.abs(b.x-a.x)<=3&&Math.abs(b.z-a.z)<=3).map(b=>b.c.lv||0));if(big)why.push([big*4,['','A larger park','A big park','A grand parkland'][big]]);
+  if(H(a.x,a.z))why.push([H(a.x,a.z)>.3?10:5,'Hilltop views']);
+  
+  if(byType.metro)why.push([3,'Metro service']);
+  if(net.commute>16&&!a.cover('train')&&!a.cover('bus'))why.push([-5,'Long drive to work']);
+  if(net.short>net.parked*.25&&net.short>30)why.push([-3,'Nowhere to park']);
+  if(cond(a.c)<40)why.push([-8,'Run-down building']);if((a.c.th))why.push([2,'A front door and courtyard']);
+  if(within(a,3).some(b=>b.c.her&&b!==a))why.push([4,'Heritage streetscape']);
+  if(eco.pol&&eco.pol.protest)why.push([-2,'Unrest in the streets']);
+  if(a.air>15)why.push([-Math.round(Math.min(10,a.air/6)),'Dirty air']);if(a.noise>40)why.push([-3,'Noisy street']);
+  if(a.heat>50&&season()==1)why.push([-4,'Stifling summer heat']);if(env.water>30&&Math.abs(a.x-river(a.z))<=4)why.push([-5,'Polluted river']);
+  if(a.cover('high'))why.push([2,'A high school nearby']);if(medi.health<.6&&best>=300)why.push([-4,'Long wait for a doctor']);
+  if(done('greenbelt'))why.push([4,'The green belt']);if(done('games'))why.push([3,'Proud host of the games']);
+  if(civic)why.push([8,'Proud of the stadium']);if(eco.free)why.push([4,'Free transit']);EXTRA.forEach(q=>{if(eco[q[0]]&&q[6])why.push([q[6],q[1]])});
+  if(eco.tr!=10)why.push([(10-eco.tr)*3,eco.tr>10?'High taxes':'Low taxes']);
+  if(short>=1)why.push([-Math.round(short),'City services are stretched']);
+  a.who=a.c.who??(a.x*7+a.z*3)%3;
+  const care=[{School:2,park:2,oval:2},{cinema:2,Train:2,Bus:2,market:2,shops:2,Free:2},{Doctor:2,library:2,Industry:1.5,Traffic:1.5,Aircraft:1.5,cinema:.5}][a.who];
+  why.forEach(q=>Object.entries(care).forEach(([word,m])=>{if(q[1].toLowerCase().includes(word.toLowerCase()))q[0]=Math.round(q[0]*m)}));
+  const sell=all.reduce((n,b)=>n+(b.on?{shop:12,market:20,mall:120}[b.c.t]||0:0),0);if(P>100&&sell<P*.12)why.push([-8,'Not enough shops']);
+  a.why=why;a.h=Math.max(0,Math.min(100,65+why.reduce((n,q)=>n+q[0],0)));
+  happy+=a.h;homes++;pop+=a.c.p;
+ });
+ let jams=0;
+ const users=all.filter(a=>a.on),close=(a,b)=>Math.abs(a.x-b.x)<=2&&Math.abs(a.z-b.z)<=2;
+ const roads=all.filter(a=>a.c.t=='road');
+ roads.forEach(a=>{const j=a.c.broke||a.c.acc||(net.load[a.x+','+a.z]||0)>capOf(a.c)?1:0;if(j)jams++;if(j!==(a.c.j||0)){a.c.j=j;draw(a.x,a.z)}});
+ jobs=Math.round(jobs*(1-(eco.tb-10)*.03)*(eco.clean?.9:1));if(eco.link&&all.some(a=>a.c.t=='train'&&a.road))jobs+=80;
+ const seen=new Set();all.filter(a=>a.c.t=='park').forEach(a=>{if(seen.has(a.c))return;const group=[a.c],at=[[a.x,a.z]];seen.add(a.c);
+  for(let i=0;i<at.length;i++)DIRS.forEach(([p,q])=>{const x=at[i][0]+p,z=at[i][1]+q,c=map[x+','+z];if(c&&c.t=='park'&&!seen.has(c)){seen.add(c);group.push(c);at.push([x,z])}});
+  const lv=group.length>=9?3:group.length>=4?2:group.length>=2?1:0;at.forEach(([x,z],i)=>{const c=group[i];c.big=group.length;if((c.lv||0)!=lv){c.lv=lv;draw(x,z)}})});
+ warns.clear();all.filter(a=>a.c.t!='road'&&a.c.t!='part'&&!a.road&&!a.c.build&&!roadsBy(a.x,a.z).length).forEach(a=>{const o=((a.c.s||1)-1)/2,x=pos(a.x)+o,z=pos(a.z)+o,y=a.c.s?2.4:1.4;part(warns,CONE,red,x,y,z,.3,.45,.3).rotation.x=Math.PI;part(warns,BALL,red,x,y+.4,z,.18,.18,.18)});
+ if(market.jobs!=null)jobs=market.jobs;
+ const jobless=market.sum?Math.min(1,market.sum.unemp/40):0;
+ stats={pop,jobs,happy:homes?Math.round(happy/homes-jobless*35-Math.min(12,jams/4)):70,upkeep,all,
+  income:Math.round((market.tax??(pop*.7*eco.tr/10+Math.min(jobs,pop*.6)*1.2*eco.tb/10))*(eco.ev=='recession'?1:eco.ev=='tourism'?1.3:1)*DIFF[eco.diff].inc-upkeep*DIFF[eco.diff].up*(1+eco.wear/100)*[.7,1,1.4][eco.fund]-eco.debt*.003-(eco.free?Math.ceil(pop*.12):0)+EXTRA.reduce((n,q)=>n+(eco[q[0]]?q[5](all)-Math.ceil(pop*q[4]):0),0)+(all.some(a=>a.c.t=='airport'&&a.road)?80:0)+all.filter(a=>a.c.t=='port'&&a.road).length*40+(eco.sell?Math.max(0,power)*2:0)+(eco.goods?all.filter(a=>(a.c.t=='work'||a.c.t=='farm')&&a.on).length*(all.some(a=>a.c.t=='port')?10:5):0)-(eco.buyw?Math.ceil(pop*.08):0)-(eco.link?Math.ceil(pop*.03):0)-[-.04,0,.06][eco.svc??1]*pop),
+  note:noRoad?'Some buildings need a road beside them':noPower?'Build more power':jams>4?'Traffic jams: upgrade red roads to avenues':jobless>.2?'People need jobs: add shops or industry':homes?'Keep growing':'Start with roads, power and homes'};
+ ledger();
+}
+function ledger(){
+ const all=stats.all,on=a=>a.road&&!a.c.build,people=folk.flatMap(h=>h.m),pop=stats.pop,d=DIFF[eco.diff],lvl=[.75,1,1.35][eco.svc??1];
+ const sum=t=>all.filter(a=>on(a)&&t.includes(a.c.t)).length,staff=new Set(all.filter(a=>PUBLIC[a.c.t]).map(a=>a.x+','+a.z));
+ const wages=people.reduce((n,p)=>n+(p.j&&staff.has(p.j)?p.w:0),0)/100;
+ const assets=all.reduce((n,a)=>n+(a.c.t!='road'&&!PROJ[a.c.t]&&TOOLS[a.c.t]?TOOLS[a.c.t][1]:0),0);
+ const trade=EXTRA.reduce((n,q)=>n+(eco[q[0]]?q[5](all):0),0)+(all.some(a=>a.c.t=='airport'&&on(a))?80:0)+sum(['port'])*40+(eco.sell?sum(['power','solar','wind'])*25:0)+(eco.goods?sum(['work','farm'])*(sum(['port'])?10:5):0);
+ const big=Math.min(1.2,.85+pop/4000),claims=1;
+ const k=d.up*(1+eco.wear/100)*[.7,1,1.4][eco.fund];
+ const policies=EXTRA.reduce((n,q)=>n+(eco[q[0]]?Math.ceil(pop*q[4]):0),0)+(eco.free?Math.ceil(pop*.12):0)+(eco.buyw?Math.ceil(pop*.08):0)+(eco.link?Math.ceil(pop*.03):0);
+ const inc=[['Home taxes',(market.homeTax||0)*d.inc],['Business taxes',(market.bizTax||0)*d.inc],['Trade and fees',trade*d.inc]];
+ const out=[['Public sector wages',wages*.25*big*claims*lvl*d.up],['Education',people.filter(p=>p.a>=5&&p.a<18).length*.5*big*lvl*COST[eco.ef??1]*d.up],['Healthcare',people.reduce((n,p)=>n+(p.a>=67?.6:.12),0)*big*lvl*COST[eco.hf??1]*d.up],['Police and fire',sum(['police','fire'])?pop*.12*big*lvl*d.up:0],
+  ['Roads and transit',(all.filter(a=>a.c.t=='road').reduce((n,a)=>n+(a.c.hw?2:a.c.w?1:.5),0)+pop*.04)*k],['Utilities and facilities',stats.upkeep*k*.6],['Building renewal',assets*.0012*big*claims*d.up],['Administration',pop*.1*big*claims*d.up],['Policies and trade costs',policies],['Loan interest',eco.debt*.003]];
+ // a city saved before this update eases into the new costs over 200 days
+ const ease=eco.since!=null?Math.min(1,.5+Math.max(0,day-eco.since)/400):1;out.forEach(q=>{if(q[0]!='Loan interest')q[1]*=ease});
+ // small towns run facilities part-time, so early costs are lower
+ const part_=Math.min(1,.35+pop/1000);out.forEach(q=>{if(['Public sector wages','Police and fire','Utilities and facilities','Building renewal','Administration'].includes(q[0]))q[1]*=part_});
+ const proj=Object.entries(PROJ).reduce((n,[t,v])=>n+(sum([t])?v[3]:0),0);if(proj)out.push(['Major projects',proj]);
+ if(money<0)out.push(['Overdraft interest',-money*.002]);if(sum(['conv']))inc.push(['Expo fees',150]);
+ out.push(['Public transport',net.cost*d.up]);if(net.fares>=1)inc.push(['Fares',net.fares]);
+ const rules=(eco.build?pop*.05:0)+(eco.river?pop*.04:0);if(rules)out.push(['Environmental rules',rules]);
+ if(eco.insure)out.push(['Disaster insurance',pop*.03]);
+ if(regionIncome()>=1)inc.push(['Regional towns',regionIncome()]);if(regionCost())out.push(['Regional links and services',regionCost()]);
+ if(done('harbour'))inc.push(['Great harbour trade',600]);if(done('hsr'))inc.push(['High-speed rail links',regionIncome()*.15]);if(megaCost())out.push(['Great works',megaCost()]);
+ market.ledger={inc,out};if(money<-credit()*.7)setTimeout(()=>say(eco.red?`🚨 Over your limit: ${60-eco.red} days to recover.`:'⚠ Close to your overdraft limit.'),0);
+ if(money<0)setTimeout(()=>{stats.note='⚠ In debt: check 📊 Budget. Overdraft limit $'+credit().toLocaleString();hud()},0);stats.income=Math.round(inc.reduce((n,q)=>n+q[1],0)-out.reduce((n,q)=>n+q[1],0));
+ stats.spend=out.reduce((n,q)=>n+q[1],0);
+}
+function tick(){
+ if(!playing)return;
+ if(day%3==0)simulate();learnAndHeal();regionDay();progress();newsDay();calc();day++;money+=stats.income;epidemic();environment();ageing();mishaps();Object.entries(map).forEach(([q,c])=>{if(c.build){c.build--;if(!c.build||c.build==Math.ceil((c.bt||2)/2))draw(...q.split(',').map(Number))}});incidents();hazards();
+ politics();
+ if(eco.left>0){if(!--eco.left){eco.ev=null;eco.restrict=false;say('Things are back to normal.')}}
+ else if(Math.random()<.002&&stats.pop>=300){eco.ev='tourism';eco.left=20;say('🧳 Tourism boom: income up.')}
+ disasters();
+ stats.all.forEach(a=>{const c=a.c;if(!c.f)return;c.f++;
+  if(!calls.some(q=>q.kind=='fire'&&q.key==a.x+','+a.z))dispatch('fire',a.x,a.z);if(c.f>20){delete map[a.x+','+a.z];draw(a.x,a.z)}});
+ const risk=stats.all.filter(a=>['home','shop','work','tower'].includes(a.c.t)&&!a.c.f);
+ if(best>=300&&risk.length&&Math.random()<.015){const a=risk[Math.random()*risk.length|0];if(!a.cover('fire')||Math.random()<.3){a.c.f=1;draw(a.x,a.z);beep(880)}}
+ calc();
+ stats.all.filter(a=>a.c.t=='home').forEach(a=>{
+  const l=a.c.l||1,cap=homeCap(a.c);
+  if(a.on&&l<3&&a.c.p>=cap*.75&&value(a)>=[0,540000,680000][l]&&Math.random()<.08){a.c.l=l+1;draw(a.x,a.z);beep(660)}
+  a.c.sad=a.h<30?(a.c.sad||0)+1:0;
+  if(a.c.sad>30&&!a.c.dead){a.c.dead=1;draw(a.x,a.z);say('🏚 A home has been abandoned. Tap it to see why.')}
+  if(a.c.dead&&a.h>=55){delete a.c.dead;draw(a.x,a.z)}
+  const lux=value(a)>=600000?1:0;if(lux!=(a.c.lux||0)){a.c.lux=lux;draw(a.x,a.z)}
+  const target=a.on&&!a.c.dead?Math.round(cap*Math.min(1,a.h/70)):0;
+  
+ });
+ calc();
+ society();
+ [[300,2000],[1000,4000],[2000,8000]].forEach(([n,cash])=>{if(best<n&&stats.pop>=n){best=n;best0=n;terrain();gt.needsUpdate=true;money+=cash;bar();beep(990);say(`🎉 ${n} residents! $${cash} bonus and new buildings unlocked.`)}});
+ if(map&&Object.values(map).some(c=>c.f))stats.note='🔥 Fire! Fire stations put them out';
+ hud();save();
+ const nx=STAGES[eco.stage+1];
+ if(nx&&stats.pop>=nx[1]&&stats.happy>=nx[2]&&nx[3].every(t=>Object.values(map).some(c=>c.t==t))){eco.stage++;money+=eco.stage*2000;beep(1200);say(`🏆 You are now a ${nx[0]}! $${eco.stage*2000} grant.`)}
+ 
+ else if((eco.red=money<-credit()?(eco.red||0)+1:0)>60||money<-2*credit())end('Bankrupt',`The council ran out of money on day ${day}.`);
+}
+let speed=1,wait=0,muted=false,best=0,eco;
+setInterval(()=>{if(dash.style.display!='block'&&tip.style.display!='block'&&(wait+=speed)>=6){wait=0;tick()}},500);
+[['⏸',0],['▶',1],['⏩',3],['🔊',-1]].forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.className=v==1?'on':'';
+ b.onclick=()=>{if(v<0){muted=!muted;b.textContent=muted?'🔇':'🔊';return}speed=v;[...$('spd').children].forEach(c=>c.className='');b.className='on'};$('spd').appendChild(b)});
+const SEASONS=['Spring','Summer','Autumn','Winter'],season=()=>Math.floor((day||0)/30)%4;
+const family=(x,z)=>{const n=['Nguyen','Smith','Patel','Brown','Rossi','Walker','Kim','Jones'][(x*3+z)%8],job=['nurse','teacher','builder','chef','driver','designer'][(x+z*5)%6];return `The ${n} family: a ${job}, ${28+(x*7+z)%30}, and ${1+(x+z)%3} others`};
+const value=a=>(260+a.h*4+(Math.abs(a.x-river(a.z))<4?150:0)+(a.cover('train')?100:0)+((a.c.l||1)-1)*120+H(a.x,a.z)*300)*1000*(.7+.3*(a.c.cond??100)/100)*(a.c.her?1.08:1);
+function districts(){return ['North','South'].flatMap((ns,i)=>['West','East'].map((ew,j)=>{
+ const hs=stats.all.filter(a=>a.c.t=='home'&&(a.z<N/2?0:1)==i&&(a.x<river(a.z)?0:1)==j);if(!hs.length)return '';
+ const avg=f=>Math.round(hs.reduce((n,a)=>n+f(a),0)/hs.length);
+ return `📍 ${ns} ${ew}: ${hs.reduce((n,a)=>n+a.c.p,0)} people, ${avg(a=>a.h)}% happy, $${Math.round(avg(value)/1000)}k homes<br>`})).join('')}
+const dash=document.createElement('div');dash.className='p';
+dash.id='dash';document.body.appendChild(dash);
+let page='Home';
+function showDash(){
+ if(!playing)return;calc();
+ const n=t=>Object.values(map).filter(c=>c.t==t).length,w=Math.round(stats.pop*.6),unemp=w?Math.round(Math.max(0,w-stats.jobs)/w*100):0;
+ const smog=Math.max(0,Math.min(100,n('work')*6+n('factory')*12+n('power')*10+Object.values(map).filter(c=>c.j).length-n('park')*3-n('gardens')*8-(eco.clean?20:0)-(eco.roofs?15:0)));
+ const acts=[],btn=(label,fn,cls='',off)=>{acts.push(fn);return `<button class="${cls}" data-i="${acts.length-1}" ${off?'disabled':''}>${label}</button>`};
+ const meter=(l,pct,txt,good)=>`<div class="m"><span>${l}</span><em>${txt}</em><div class="bar"><u style="width:${Math.min(100,pct)}%;background:${good?'#2faa66':'#e0593f'}"></u></div></div>`;
+ const box=(title,body)=>`<section>${title?`<h4>${title}</h4>`:''}${body}</section>`;
+ const row=(title,sub,control)=>`<div class="line"><div><b>${title}</b><small>${sub}</small></div>${control}</div>`;
+ const flip=(k,title,sub,need=0)=>row(title,eco.stage<need?'🔒 Unlocks at '+STAGES[need][0]:sub,btn('<u></u>',()=>eco[k]=!eco[k],'sw'+(eco[k]?' on':''),eco.stage<need));
+ const extra=trade=>EXTRA.filter(q=>!!q[7]==trade).map(q=>flip(q[0],q[1],q[2]+(q[4]?` · $${Math.ceil(stats.pop*q[4])} a day`:''),q[3])).join('');
+ let body='';
+ if(page=='Home'){}else if(page=='Council'){body=councilPage(box,row,btn,meter)}else if(page=='Overview'){const nx=STAGES[eco.stage+1];
+  body=`<div class="grid">${[['👥',stats.pop,'Population'],['💼',stats.jobs,'Jobs'],['💰',(stats.income>=0?'+':'')+stats.income,'A day'],['🏦','$'+eco.debt,'Debt']].map(([i,v,l])=>`<div class="card"><i>${i}</i><b>${v}</b><span>${l}</span></div>`).join('')}</div>`
+  +box('City health',meter('Happiness',stats.happy,stats.happy+'%',stats.happy>=60)+meter('Employment',100-unemp,100-unemp+'%',unemp<=15)+meter('Pollution',smog,smog+'%',smog<=50))
+  +(nx?box('Next stage: '+nx[0],meter('Population',stats.pop/nx[1]*100,`${stats.pop} of ${nx[1]}`,true)+`<small>Also needs ${nx[2]}% happiness and: ${nx[3].join(', ')}</small>`):'')
+  +box('Districts',districts()||'<small>No homes yet</small>');
+ }else if(page=='Budget'){
+  const out_=market.ledger?market.ledger.out.reduce((t,q)=>t+q[1],0):0;
+  body=box('Position',row('Balance','',`<b>$${Math.round(money).toLocaleString()}</b>`)+row(stats.income>=0?'Surplus':'Deficit','Each day',`<b>$${Math.abs(stats.income)}</b>`)+row('Overdraft limit',money<0?'In use: interest applies':'Unused',`<b>$${credit().toLocaleString()}</b>`)+row('Outlook','',`<b>${stats.income>=0?'Sustainable':money>out_*60?'Living on savings':'Not sustainable'}</b>`)+(market.ledger?`<small>Biggest cost: ${[...market.ledger.out].sort((a,b)=>b[1]-a[1])[0][0]}</small>`:''))+projectBox(box,row)+box('Today',row('Net income','After all costs',`<b>${stats.income>=0?'+':''}$${stats.income}</b>`)+(market.ledger?[...market.ledger.inc.map(q=>[q,'+']),...market.ledger.out.map(q=>[q,'−'])].filter(([q])=>q[1]>=1).map(([q,g])=>row(q[0],'',`<b>${g}$${Math.round(q[1])}</b>`)).join(''):''))+box('Service funding',`<div class="seg">${['Lean','Standard','Generous'].map((t,i)=>btn(t,()=>eco.svc=i,(eco.svc??1)==i?'on':'')).join('')}</div><small>Changes how many people each service covers</small>`)+box('Taxes',[['tr','Home tax','Higher upsets residents'],['tb','Business tax','Higher costs jobs']].map(([k,t,sub])=>row(t,sub,`<div class="step">${btn('−',()=>eco[k]=Math.max(5,eco[k]-1))}<b>${eco[k]}%</b>${btn('+',()=>eco[k]=Math.min(20,eco[k]+1))}</div>`)).join(''))
+  +box('Loans',row('Debt $'+eco.debt,'Limit $20,000',`<div class="step">${btn('Repay',()=>{eco.debt-=5000;money+=-5000},'',!eco.debt||money<5000)}${btn('Borrow $5k',()=>{eco.debt+=5000;money+=5000},'',eco.debt>=20000)}</div>`))
+  +box(`Maintenance · wear ${Math.round(eco.wear)}%`,`<div class="seg">${['Low','Normal','High'].map((t,i)=>btn(t,()=>eco.fund=i,eco.fund==i?'on':'')).join('')}</div>`+btn(`Repair all · $${Math.round(eco.wear*80)}`,()=>{money-=Math.round(eco.wear*80);eco.wear=0;Object.entries(map).forEach(([q,c])=>{if(c.broke){delete c.broke;draw(...q.split(',').map(Number))}})},'wide',money<eco.wear*80||eco.wear<1));
+ }else if(page=='Services'){
+  body=box('Coverage',window.lack.map(q=>meter(q.name,q.P?q.have/q.P*100:100,q.more&&best>=300?'Build '+q.more+' more':'Covered',!q.more||best<300)).join(''));
+ }else if(page=='Property'){
+  body=propertyPage(box,row,btn,meter);
+ }else if(page=='Education'){
+  body=eduPage(box,row,btn,meter);
+ }else if(page=='Health'){
+  body=healthPage(box,row,btn,meter);
+ }else if(page=='Eras'){
+  body=eraPage(box,row,btn,meter);
+ }else if(page=='Region'){
+  body=regionPage(box,row,btn,meter);
+ }else if(page=='Goals'){
+  body=goalsPage(box,row,btn,meter);
+ }else if(page=='News'){
+  body=newsPage(box,row);
+ }else if(page=='Advisors'){
+  body=advisorPage(box,row,btn);
+ }else if(page=='Risks'){
+  body=riskPage(box,row,btn,meter);
+ }else if(page=='Environment'){
+  body=envPage(box,row,btn,meter);
+ }else if(page=='Traffic'){
+  body=trafficPage(box,row,btn,meter);
+ }else if(page=='Economy'){
+  body=economyPage(box,row,btn,meter);
+ }else if(page=='People'){
+  body=peoplePage(box,row,btn,meter);
+ }else{
+  body=box('Policies',flip('free','Free transit','Less traffic, costs $${Math.ceil(stats.pop*.12)} a day')+flip('clean','Clean air rules','Less smog, fewer jobs')+extra(false))
+  +box('Trade',flip('sell','Sell power','Harbourview buys your spare supply')+flip('goods','Export goods','Millbrook pays per industry')+flip('buyw','Buy water','Stonefield, $${Math.ceil(stats.pop*.08)} a day, covers a quarter')+flip('link','Commuter link','Pinecrest, needs a station')+extra(true))
+  +box('Research',[['levee','Flood levees',6000],['green','Green power',8000],['fast','Faster crews',6000],['smart','Smart lights',8000]].map(([k,t,c])=>row(t,eco[k]?'Researched':'$'+c,btn(eco[k]?'✓':'Buy',()=>{money-=c;eco[k]=true},eco[k]?'':'on',eco[k]||money<c))).join(''));
+ }
+ const top=dash.scrollTop;
+ if(page=='Home'){const P=pol(),lack=window.lack?window.lack.filter(q=>q.have<q.P).length:0;
+  body=`<small class="paused">⏸ The city is paused while this is open</small><div class="tiles">${[['Overview','📊',stats.happy+'% happy',stats.happy<45],['Council','🏛',Math.round(P.approval)+'% approval',P.offer!=null||P.protest||day%120>=100],['Budget','💰',(stats.income>=0?'+':'')+'$'+stats.income+' a day',stats.income<0],['Economy','🏪',(market.sum?.n??0)+' businesses',(market.sum?.unemp??0)>10],['People','👥',stats.pop+' residents'],['Services','🚓',lack?lack+' short':'All covered',lack],['Property','🏠','Rent '+Math.round((eco.ri||1)*100)+'%'],['Education','🎓',Math.round(quality(1)*100)+'% quality',medi.schools.some(q=>q[1].q<.6&&q[1].users&&q[0]!='Vocational')],['Health','🩺',eco.epi?'Outbreak!':medi.public+'% healthy',eco.epi||medi.health<.6],['Risks','⚠️',Object.values(risks()).some(v=>v>.55)?'High risk':'Prepared',Object.values(risks()).some(v=>v>.55)],...(eraNow()===undefined?[]:[['Eras','📜',String(yearNow()),ERAS[eco.era][3]&&stats.pop>=ERAS[eco.era][3]]]),['Region','🗺',regionPop()?regionPop().toLocaleString()+' people':'Expand'],['Goals','🏆',Object.keys(eco.ach||{}).length+' of '+ACH.length],['News','🗞',eco.unread?eco.unread+' new':'Up to date',eco.unread>0],['Advisors','💬',advice().filter(a=>a.tips.length).length+' with advice'],['Environment','🌿','Air '+env.air+'%',env.air>30||env.water>30],['Traffic','🚌',net.jammed+' jammed',net.jammed>8],['Policy','📜','Trade and research']].map(([n,i,v,warn])=>`<button class="tile" data-p="${n}"><i>${i}</i><b>${n}</b><small>${v}</small>${warn?'<em></em>':''}</button>`).join('')}</div><section><div class="line"><div><b>✨ Graphics</b><small>Use Standard if it stutters</small></div><button class="act" data-m="g">${high()?'High':'Standard'}</button></div><div class="line"><div><b>🎵 Music</b><small>Played by your phone, no download</small></div><div class="step"><button class="act" data-m="v">Volume ${tune.vol}</button><button class="act${tune.on?' on':''}" data-m="o">${tune.on?'On':'Off'}</button></div></div></section><button class="wide" data-m="home">🏠 Main menu</button>`}
+ dash.innerHTML=`<header><div class="title">${page=='Home'?'':'<button class="nav" data-p="Home">‹</button>'}<div><h3>${page=='Home'?STAGES[eco.stage][0]:page}</h3><small>${SEASONS[season()]} · $${Math.round(money).toLocaleString()} · ${stats.pop} residents</small></div><button class="x">✕</button></div></header>${body}`;
+ dash.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.m=='home'){save();playing=false;dash.style.display='none';$('info').style.display='none';return title()}
+  if(b.dataset.m&&b.dataset.m[0]=='s'){plot=+b.dataset.m.slice(1);return showDash()}
+  if(b.dataset.m=='g'){tune.gfx=high()?0:1;keep();graphics();return showDash()}
+  if(b.dataset.m){if(b.dataset.m=='o')tune.on=!tune.on;else tune.vol=tune.vol%3+1;keep();music();return showDash()}
+  if(b.className=='x')return dash.style.display='none';
+  if(b.dataset.p){page=b.dataset.p;dash.scrollTop=0;return showDash()}
+  acts[b.dataset.i]();calc();hud();save();showDash()});
+ dash.style.display='block';dash.scrollTop=top;
+}
+{const b=document.createElement('button');b.textContent='📊';b.onclick=()=>{page='Home';dash.scrollTop=0;showDash()};$('spd').appendChild(b)}
+const calls=[],KIND={fire:['fire','#c2261b','🚒'],crime:['police','#1d4fa0','🚓'],medical:['hospital','#f4f4f4','🚑'],trash:['waste','#2f7d4f','🚛'],freight:['depot','#d99a21','🚚']};
+const red=new THREE.MeshBasicMaterial({color:0xff2020}),blue=new THREE.MeshBasicMaterial({color:0x2060ff});
+const roadsBy=(x,z)=>{const n=map[x+','+z]&&map[x+','+z].s||1,out=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)DIRS.forEach(([p,q])=>{if(type(x+i+p,z+j+q)=='road')out.push([x+i+p,z+j+q])});return out};
+function route(station,x,z){
+ const goal=new Set(roadsBy(x,z).map(String)),queue=[],seen=new Set();
+ Object.keys(map).filter(k=>map[k].t==station).forEach(k=>roadsBy(...k.split(',').map(Number)).forEach(n=>{seen.add(n+'');queue.push([n])}));
+ for(let i=0;i<queue.length;i++){const path=queue[i],end=path[path.length-1];if(goal.has(end+''))return path;
+  roadsBy(...end).forEach(n=>{if(!seen.has(n+'')){seen.add(n+'');queue.push([...path,n])}})}
+ return null;
+}
+function dispatch(kind,x,z){
+ const [station,col]=KIND[kind],path=route(station,x,z)||(kind=='freight'?route('work',x,z)||route('factory',x,z):null);if(!path)return false;
+ const g=new THREE.Group();g.scale.setScalar(.85);part(g,BOX,col,0,.15,-.05,.18,.16,.34);part(g,BOX,col,0,.13,.17,.18,.12,.12);part(g,BOX,glass,0,.17,.2,.16,.06,.08);
+ part(g,BOX,red,-.05,.25,.12,.07,.04,.05);part(g,BOX,blue,.05,.25,.12,.07,.04,.05);
+ [-.1,.1].forEach(a=>[-.14,.14].forEach(b=>part(g,BOX,'#111111',a,.08,b,.04,.08,.08)));
+ g.position.set(pos(path[0][0]),0,pos(path[0][1]));
+ const mark=new THREE.Group();if(kind=='crime'||kind=='medical')part(mark,BALL,kind=='crime'?blue:red,pos(x),1.5,pos(z),.3,.3,.3);
+ S.add(g,mark);calls.push({kind,x,z,key:x+','+z,path,i:0,t:0,wait:0,g,mark});return true;
+}
+const drop=q=>{S.remove(q.g);S.remove(q.mark)};
+let flash=0;
+function respond(dt){
+ const on=(flash+=dt)%.5<.25;red.color.setHex(on?0xff2020:0x400808);blue.color.setHex(on?0x081040:0x2060ff);
+ for(let n=calls.length-1;n>=0;n--){const q=calls[n],p=q.path;
+  if(q.i<p.length-1){
+   const a=p[q.i],b=p[q.i+1];q.t+=dt*(eco&&eco.fast?4:2.6)*(map[b+'']&&map[b+''].j?.4:1);
+   const t=Math.min(1,q.t),dx=b[0]-a[0],dz=b[1]-a[1];q.g.position.set(pos(a[0]+dx*t)-dz*.15,roadY(a,b,t),pos(a[1]+dz*t)+dx*.15);q.g.rotation.y=Math.atan2(dx,dz);
+   if(q.t>=1){q.i++;q.t=0}
+  }else if((q.wait+=dt)>3){
+   const c=map[q.key];if(q.kind=='fire'&&c&&c.f){delete c.f;draw(q.x,q.z);say('🚒 Fire put out.')}
+   drop(q);calls.splice(n,1);
+  }
+ }
+}
+function incidents(){
+ const homes=stats.all.filter(a=>a.c.t=='home'&&a.road);if(!homes.length)return;
+ const any=()=>homes[Math.random()*homes.length|0];
+ if(day%8==0){const a=any();dispatch('trash',a.x,a.z)}
+ if(best<100||Math.random()>.04)return;
+ const a=any(),kind=best>=3000&&Math.random()<.5?'medical':'crime';
+ if(dispatch(kind,a.x,a.z))say(`${KIND[kind][2]} ${kind=='crime'?'Police':'Ambulance'} responding.`);
+ else if(kind=='crime'){money-=200;say('🚓 Crime: no police could get there. Lost $200.')}
+ else{a.c.p=Math.max(0,a.c.p-2);say('🚑 No ambulance could get there. 2 residents left.')}
+}
+const plane=new THREE.Group();part(plane,BOX,'#eeeeee',0,0,0,.2,.18,1.1);part(plane,BOX,'#c2412f',0,0,0,1.2,.04,.22);part(plane,BOX,'#c2412f',0,.14,-.48,.04,.28,.16);plane.visible=false;S.add(plane);
+let street=false;
+{const b=document.createElement('button');b.textContent='🚶';b.onclick=()=>street=!street;$('spd').appendChild(b)}
+const moods=new THREE.Group();S.add(moods);let mood=false;
+function showMoods(){moods.clear();if(!mood||!playing)return;calc();stats.all.filter(a=>a.c.t=='home').forEach(a=>part(moods,BALL,new THREE.MeshBasicMaterial({color:a.h>=75?0x2fbf5f:a.h>=55?0xf0b020:0xe0402f}),pos(a.x),1.6,pos(a.z),.28,.28,.28))}
+{const b=document.createElement('button');b.textContent='😊';b.onclick=()=>{mood=!mood;showMoods()};$('spd').appendChild(b)}
+setInterval(()=>{if(mood)showMoods()},3000);
+const WHO=['Young family','Young workers','Retirees'];
+let goals=[];
+const hour=()=>(clock/120*24+6)%24,phase=()=>{const h=hour();return h>=22||h<5?0:h>=7&&h<10?1:h>=16&&h<19?3:2},traffic=()=>[.25,1.9,1,1.9][phase()];
+const warns=new THREE.Group();S.add(warns);
+let pend=null;const ghost=new THREE.Group();S.add(ghost);
+const ok=document.createElement('div');ok.className='p';ok.style.cssText='display:none;left:50%;transform:translateX(-50%);bottom:190px;padding:8px;gap:10px;white-space:nowrap';document.body.appendChild(ok);
+function cancel(){pend=null;ghost.clear();ok.style.display='none'}
+function blocked(x,z){
+ if(!avail(tool))return 'Not invented yet';
+ const n=SIZE[tool]||1;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=x+i,b=z+j;if(a<0||b<0||a>=N||b>=N||!inLand(a,b))return 'Outside your land';if(map[a+','+b])return 'Space is taken';if(H(a,b)!=H(x,z))return 'Needs level ground';if(isWater(a,b))return 'Cannot build on water'}
+ if(tool=='port'&&!isWater(x+1,z)&&!isWater(x-1,z))return 'Ports go beside the river';
+ if(PROJ[tool]){if(has(tool))return 'Already built';if(eco.stage<PROJ[tool][2])return 'Needs '+STAGES[PROJ[tool][2]][0]+' status';if(tool=='waterfront'&&![-3,-2,-1,2,3,4].some(d=>isWater(x+d,z)))return 'Build it beside the river'}
+ return money<TOOLS[tool][1]?'Not enough money':'';
+}
+function preview(x,z){
+ cancel();if(x<0||z<0||x>=N||z>=N)return;
+ const k=x+','+z,old=map[k],n=SIZE[tool]||1,why=blocked(x,z),col=why?0xff3030:0x30d060;
+ map[k]={th:tool=='town',mx:tool=='mixed',st:eco.style??1,t:['apart','town','mixed','dorm'].includes(tool)?'home':tool,dorm:tool=='dorm',v:1,p:0,l:tool=='apart'?2:1,s:n};
+ const g=model(map[k].t,x,z,1);if(old)map[k]=old;else delete map[k];
+ S.remove(g);g.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.45,depthWrite:false});o.castShadow=false}});
+ ghost.add(g);part(ghost,BOX,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35}),pos(x)+(n-1)/2,H(x,z)+.08,pos(z)+(n-1)/2,n,.05,n);
+ pend=[x,z];ok.innerHTML='';
+ [['✓ Place',!why,()=>{const t=pend;cancel();build(...t)}],['✕ Cancel',true,cancel]].forEach(([t,on,fn])=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='font-size:15px;padding:10px 18px;margin:0 4px';b.disabled=!on;b.style.opacity=on?1:.4;if(on&&t[0]=='✓')b.className='go';b.onclick=fn;ok.appendChild(b)});
+ ok.style.display='block';ok.style.bottom=$('bar').offsetHeight+14+'px';if(why){stats.note=why;hud()}
+}
+function hazards(){
+ if(day<90)return;const k=DIFF[eco.diff].risk*(1+climate()),all=stats.all,pick=l=>l[Math.random()*l.length|0],kill=a=>{delete map[a.x+','+a.z];Object.keys(map).forEach(q=>{if(map[q].a==a.x+','+a.z)delete map[q]});draw(a.x,a.z)};
+ eco.wear=Math.max(0,Math.min(100,eco.wear+[.6,.2,-.6][eco.fund]));
+ all.forEach(a=>{const c=a.c;if(c.broke&&!--c.broke)draw(a.x,a.z)});
+ const infra=all.filter(a=>['road','police','fire','hospital','clinic','water','sewage','waste','power','school'].includes(a.c.t));
+ if(eco.wear>35&&infra.length&&Math.random()<eco.wear/1500*k){const a=pick(infra);a.c.broke=30;draw(a.x,a.z);say(`🔧 A ${a.c.t} has broken down. Fund maintenance in 📊.`)}
+ all.filter(a=>a.c.f>6).forEach(a=>{const n=all.find(b=>!b.c.f&&['home','shop','work','tower'].includes(b.c.t)&&Math.abs(b.x-a.x)+Math.abs(b.z-a.z)==1);if(n&&Math.random()<.06*k){n.c.f=1;draw(n.x,n.z);say('🔥 The fire is spreading!')}});
+ if(!eco.ev&&stats.note=='Build more power'&&Math.random()<.04*k){eco.ev='blackout';eco.left=8;say('💡 Blackout! Build more power.')}
+}
+let tail=null;const me=new THREE.Group();S.add(me);
+function walk(from,to){const goal=new Set(roadsBy(...to).map(String)),queue=roadsBy(...from).map(n=>[n]),seen=new Set(queue.map(q=>q[0]+''));
+ for(let i=0;i<queue.length;i++){const path=queue[i],end=path[path.length-1];if(goal.has(end+''))return path;roadsBy(...end).forEach(n=>{if(!seen.has(n+'')){seen.add(n+'');queue.push([...path,n])}})}return null}
+function follow(who){
+ const chosen=who&&who.p?who:null;me.clear();if(tail){tail=null;if(!chosen)return say('Stopped following.')}
+ calc();const homes=stats.all.filter(a=>a.c.t=='home'&&a.on&&a.c.p),work=stats.all.filter(a=>a.on&&a.c.t!='home');
+ for(let i=0;i<30&&homes.length&&work.length;i++){const P=chosen&&chosen.p,h=chosen?stats.all.find(a=>a.x+','+a.z==chosen.h.h):homes[Math.random()*homes.length|0];
+  const goal=P?(P.j?[P.j]:null):null,kinds=P&&!goal?(P.a<18?['school']:P.a<23?['uni','library','shop']:['park','plaza','shop','market','library']):null;
+  const spots=goal?stats.all.filter(a=>a.x+','+a.z==P.j):kinds?stats.all.filter(a=>kinds.includes(a.c.t)&&a.road):work,w=spots[Math.random()*spots.length|0];if(!h||!w)break;const path=walk([h.x,h.z],[w.x,w.z]);
+  if(path){const g=person(1);g.scale.setScalar(.8);part(g,CONE,red,0,.6,0,.1,.14,.1).rotation.x=Math.PI;me.add(g);
+   tail={g,path,i:0,t:0,wait:2,dir:1,name:chosen?fullName(chosen.h,chosen.p):'A resident',job:TOOLS[w.c.t][0]};return say(`👤 ${tail.name}: leaving home for the ${tail.job}.`)}}
+ say('No road route from that home to anywhere they would go.');
+}
+function life(dt){
+ if(!tail)return;const q=tail,p=q.path;let a=p[q.i],b=p[q.i+q.dir]||a;
+ if(q.wait>0)q.wait-=dt;
+ else if(a===b){q.dir*=-1;q.wait=5;say(`👤 ${q.name}: ${q.dir>0?'heading to the '+q.job:'heading home'}.`)}
+ else if((q.t+=dt*.9)>=1){q.i+=q.dir;q.t=0;a=b=p[q.i];if(p[q.i+q.dir])b=p[q.i+q.dir];else{q.wait=6;say(`👤 ${q.name}: ${q.dir>0?'at the '+q.job:'relaxing at home'}.`);q.dir*=-1;b=p[q.i+q.dir]||a}}
+ const x=pos(a[0]+(b[0]-a[0])*q.t),z=pos(a[1]+(b[1]-a[1])*q.t);q.g.position.set(x+.3,roadY(a,b,q.t),z+.3);cam.x=x;cam.z=z;
+}
+{const b=document.createElement('button');b.textContent='👤';b.onclick=follow;$('spd').appendChild(b)}
+// ===== Stage 2: citizens and households (1 life year = 10 game days) =====
+const FIRST='Ava Noah Mia Jack Isla Leo Zoe Liam Ruby Kai Chloe Omar Priya Ethan Lily Arjun Grace Finn Mei Lucas Sofia Hugo Aria Max'.split(' ');
+const SUR='Nguyen Smith Patel Brown Rossi Walker Kim Jones Taylor Singh Wilson Chen Martin Lee Kelly Ahmed'.split(' ');
+const EDU=['Basic','Secondary','Degree'],PAY=[600,900,1500],CAP=[16,30,50];
+let folk=[],flow={born:0,died:0,in:0,out:0};
+let RENT=1;const rnd=n=>Math.random()*n|0,citizen=(a,e)=>({n:rnd(FIRST.length),a,e,j:'',hp:70+rnd(25),hy:65});
+const fullName=(h,p)=>FIRST[p.n]+' '+SUR[h.s];
+const stageOf=p=>p.a<5?'Infant':p.a<18?'School child':p.a<23&&!p.j?'Student':p.a>=67?'Retiree':p.j?'Worker':'Looking for work';
+const kind=h=>h.m.some(p=>p.a<18)?'Family':h.m.every(p=>p.a>=67)?'Retirees':h.m.length==1?(h.m[0].a<23?'Student':'Single'):h.m.length==2?'Couple':'Shared house';
+const income=h=>h.m.reduce((n,p)=>n+(p.a<18?0:p.a>=67?450:p.j?p.w||PAY[p.e]:280),0);
+function newHousehold(key,room){
+ const r=Math.random(),a=20+rnd(Math.random()<.85?22:35),ed=()=>Math.random()<.25?2:Math.random()<.6?1:0;
+ let m=r<.2?[citizen(a,ed())]:r<.4?[citizen(a,ed()),citizen(a+rnd(5),ed())]:r<.72?[citizen(a,ed()),citizen(a,ed()),citizen(rnd(17),0),...(Math.random()<.5?[citizen(rnd(12),0)]:[])]:r<.79?[citizen(67+rnd(8),ed()),citizen(67+rnd(12),ed())]:[citizen(18+rnd(5),1),citizen(18+rnd(5),1)];
+ return{h:key,s:rnd(SUR.length),m:m.slice(0,room)};
+}
+function society(syncOnly){
+ if(!stats.all)return;
+ const homes=new Map();
+ stats.all.forEach(a=>{const k=a.x+','+a.z;if(a.c.t=='home')homes.set(k,{a,k,list:[],n:0})});
+ flow.hist=flow.hist||[];if(!syncOnly&&day%10==0){flow.hist.push([flow.born,flow.died]);if(flow.hist.length>13)flow.hist.shift()}
+ const lost=[];folk.forEach(h=>{const q=homes.get(h.h);if(q){q.list.push(h);q.n+=h.m.length}else lost.push(h)});
+ const rent=a=>Math.round(value(a)/2400*RENT*(eco.ri||1)),room=q=>homeCap(q.a.c)-q.n;
+ const move=(h,q)=>{const old=homes.get(h.h);if(old&&old!==q){old.n-=h.m.length;old.a.c.p=old.n;old.list.splice(old.list.indexOf(h),1)}h.h=q.k;q.list.push(h);q.n+=h.m.length;q.a.c.p=q.n};
+ const open=[...homes.values()].filter(q=>q.a.on&&!q.a.c.dead);
+ // choose the best of a few homes: happy street, rent they can afford, close to work
+ const find=h=>{let best,top=-1e9;for(let i=0;i<8&&open.length;i++){const q=open[rnd(open.length)];if(q.k==h.h||room(q)<h.m.length||q.a.c.dorm&&h.m.some(p=>p.a<18||p.a>25))continue;const job=h.m.find(p=>p.j),[x,z]=job?job.j.split(',').map(Number):[q.a.x,q.a.z];const score=q.a.h-Math.max(0,rent(q.a)-income(h)*.35)/8-(Math.abs(x-q.a.x)+Math.abs(z-q.a.z))+(q.a.cover('train')||q.a.cover('bus')?6:0)+(h.m.some(p=>p.a<18)&&q.a.cover('school')?12:0);if(score>top){top=score;best=q}}return best};
+ const gone=new Set();flow.why=flow.why||{};
+ const leave=(h,why)=>{flow.out+=h.m.length;flow.why[why]=(flow.why[why]||0)+h.m.length};
+ lost.forEach(h=>{const q=find(h);if(q){h.h='';move(h,q)}else{gone.add(h);leave(h,'Lost their home')}});
+ // households are the record of who lives where; only an old save is filled from the counts
+ const fill=syncOnly&&!folk.length;
+ homes.forEach(q=>{
+  if(fill){const want=q.a.c.p||0;while(q.n<want){const h=newHousehold(q.k,Math.min(room(q),want-q.n));if(!h.m.length)break;folk.push(h);q.list.push(h);q.n+=h.m.length}}
+  while(q.n>homeCap(q.a.c)+4&&q.list.length){const h=q.list.pop();q.n-=h.m.length;gone.add(h);leave(h,'Lost their home')}
+  q.a.c.p=q.n;
+ });
+ if(!syncOnly){
+  const singles=[];
+  folk.forEach((h,i)=>{
+   const q=homes.get(h.h);if(gone.has(h)||!q||i%10!=day%10)return;const a=q.a;
+   for(let j=h.m.length-1;j>=0;j--){const p=h.m[j];p.a++;
+    p.hp=wellbeing(p,a);
+    p.hy=Math.max(0,Math.min(100,a.h-(p.a>=18&&p.a<67&&!p.j?15:0)-(rent(a)>income(h)*.45?10:0)+(p.hp>75?5:-3)));
+    study(p,a);
+    if(p.a>=67)p.j='';else if(p.j&&Math.random()<.02)p.j='';
+    if(p.a>65&&Math.random()<(p.a-65)/320*(1.8-p.hp/100)){h.m.splice(j,1);q.n--;a.c.p=q.n;flow.died++}
+   }
+   if(!h.m.length){gone.add(h);q.list.splice(q.list.indexOf(h),1);return}
+   const adults=h.m.filter(p=>p.a>=18);
+   if(adults.filter(p=>p.a>=20&&p.a<43).length>=2&&h.m.filter(p=>p.a<18).length<3&&room(q)>-4&&!a.c.dorm&&Math.random()<(rent(a)<income(h)*.35?1:.55)*.24*Math.max(.25,Math.min(1,a.h/60))*(adults.some(p=>p.j||p.a>=67)?1:.3)){h.m.push(citizen(0,0));q.n++;a.c.p=q.n;flow.born++}
+   const grown=h.m.findIndex(p=>p.a>=20&&p.a<28);
+   if(grown>=0&&adults.length>2&&Math.random()<.3){const kid={h:h.h,s:h.s,m:[h.m[grown]]},to=find(kid);if(to){h.m.splice(grown,1);q.n--;a.c.p=q.n;kid.h='';folk.push(kid);move(kid,to)}}
+   if(a.c.dorm&&h.m.some(p=>p.a>25)){const to=find(h);if(to)move(h,to);else{gone.add(h);q.n-=h.m.length;a.c.p=q.n;q.list.splice(q.list.indexOf(h),1);leave(h,'Finished studying')}return}
+   if(h.m.length==1&&h.m[0].a>=20&&h.m[0].a<42&&!a.c.dorm)singles.push(h);
+   if(((!h.o&&rent(a)>income(h)*.55)||a.h<40)&&Math.random()<.3){const to=find(h);if(to&&(to.a.h>a.h||rent(to.a)<rent(a)))move(h,to);else{const idle=adults.length&&adults.every(p=>p.a<67&&!p.j&&(p.u||0)>80),why=idle?'No work':!h.o&&rent(a)>income(h)*.55?'Housing too costly':a.h<30?'Unhappy living here':'';if(why&&Math.random()<(why=='No work'?.25:.5)){gone.add(h);q.n-=h.m.length;a.c.p=q.n;q.list.splice(q.list.indexOf(h),1);leave(h,why)}}}
+  });
+  // marriages
+  for(let i=0;i+1<singles.length;i+=2){const x=singles[i],y=singles[i+1],q=homes.get(x.h),from=homes.get(y.h);if(!gone.has(x)&&!gone.has(y)&&q&&from&&Math.abs(x.m[0].a-y.m[0].a)<12&&room(q)>-2&&Math.random()<.7){from.n--;from.a.c.p=from.n;from.list.splice(from.list.indexOf(y),1);x.m.push(y.m[0]);q.n++;q.a.c.p=q.n;gone.add(y)}}
+ }
+ folk=folk.filter(h=>!gone.has(h)&&h.m.length);
+ if(!syncOnly){
+  const live=[...homes.values()].filter(q=>q.a.on&&!q.a.c.dead&&room(q)>0),people=folk.reduce((n,h)=>n+h.m.length,0),m=market.sum||{};
+  const quality=live.length?live.reduce((n,q)=>n+q.a.h,0)/live.length:0;
+  let workRoom=(m.vacancies||0)-(m.seeking||0)+Math.max(3,20-people*.05);
+  const pull=Math.max(0,Math.min(1.2,(quality-35)/35));
+  let coming=pull*(1.5+people*.004);if(Math.random()<coming%1)coming++;
+  for(let i=Math.floor(coming);i>0&&live.length&&workRoom>0;i--){
+   const q=live.splice(rnd(live.length),1)[0],h=newHousehold(q.k,room(q)-3);if(q.a.c.dorm)h.m=Array.from({length:Math.min(4,Math.max(1,room(q)))},()=>citizen(18+rnd(5),1));
+   if(!h.m.length||!q.a.c.dorm&&rent(q.a)>income({m:h.m.map(o=>({...o,j:o.a>=18&&o.a<67?'x':'',w:PAY[o.e]}))})*.45)continue;
+   folk.push(h);q.n+=h.m.length;q.a.c.p=q.n;flow.in+=h.m.length;workRoom-=h.m.filter(o=>o.a>=18&&o.a<67).length}
+ }
+ economy(homes,syncOnly);
+ homes.forEach(q=>{if(!q.list.length){delete q.a.c.who;return}const t=[0,0,0];q.list.forEach(h=>{const k=kind(h);t[k=='Family'?0:k=='Retirees'?2:1]+=h.m.length});q.a.c.who=t.indexOf(Math.max(...t))});
+ stats.pop=[...homes.values()].reduce((n,q)=>n+q.n,0);
+}
+// ===== Stage 3: businesses and economy (amounts are per game day) =====
+const IND={conv:['Tourism','Expo'],tech:['Office services','Labs'],farm:['Raw materials','Farm'],work:['Manufacturing','Works'],factory:['Manufacturing','Foundry'],depot:['Warehousing','Logistics'],port:['Warehousing','Shipping'],airport:['Warehousing','Air Freight'],shop:['Retail','Traders'],mall:['Retail','Centre'],market:['Food and dining','Kitchen'],hotel:['Tourism','Hotel'],tower:['Office services','Partners'],sky:['Office services','Group']};
+const SLOTS={conv:60,tech:150,farm:8,work:30,factory:100,depot:25,port:40,airport:60,shop:12,mall:120,market:20,hotel:40,tower:80,sky:220};
+const PUBLIC={sem:16,high:18,tafe:14,research:30,ed:20,medical:120,campus:100,metro:40,school:12,uni:40,hospital:30,clinic:8,police:10,fire:10},MIN={tower:1,sky:1,school:1,uni:2,hospital:1,clinic:1,high:1,tafe:1,research:2,ed:1};
+const PRE='Riverside Harbour Summit Banksia Wattle Coastal Ironbark Jacaranda Pelican Bluegum Kingfisher Sandstone'.split(' ');
+let market={biz:{},hist:[],opened:0,closed:0,jobs:null,tax:null,sum:null};
+const freshMarket=d=>({biz:d&&d.biz||{},hist:d&&d.hist||[],opened:d&&d.opened||0,closed:d&&d.closed||0,jobs:null,tax:null,sum:null});
+function note(b,t){b.log.unshift(`Day ${day}: ${t}`);b.log.length=Math.min(b.log.length,6)}
+function open_(k,t,replacement){
+ const used=new Set(Object.values(market.biz).map(b=>b.name));let name,i=0;do{name=PRE[rnd(PRE.length)]+' '+IND[t][1]+(i++>8?' '+i:'')}while(used.has(name));
+ const b=market.biz[k]={k,t,name,open:day,cash:SLOTS[t]*60,rep:55+rnd(20),pay:1,grow:1,want:Math.ceil(SLOTS[t]*.5),n:0,lose:0,gain:0,short:0,shut:0,rev:0,wage:0,cost:0,tax:0,profit:0,stock:5,log:[]};
+ note(b,replacement?'Opened in a vacant premises':'Opened');return b;
+}
+function economy(homes,syncOnly){
+ const sites=new Map(stats.all.filter(a=>(a.on&&IND[bizType(a.c)])||(PUBLIC[a.c.t]&&a.road)).map(a=>[a.x+','+a.z,a]));
+ for(const k in market.biz){const a=sites.get(k);if(!map[k]||bizType(map[k])!=market.biz[k].t)delete market.biz[k];else if(!a)market.biz[k].n=0}
+ sites.forEach((a,k)=>{if(IND[bizType(a.c)]&&!market.biz[k]){open_(k,bizType(a.c));if(!syncOnly)market.opened++}});
+ const list=Object.values(market.biz).filter(b=>sites.has(b.k)),live=list.filter(b=>!b.shut);
+ // demand from what households really earn
+ const earned=folk.reduce((n,h)=>n+income(h),0),spend=earned/100*.9+(reach('suburb')*120+reach('town')*80);
+ const boost=(working('campus')?1.08:1)*(1+Math.min(2,countOf('research'))*.04)*(done('corridor')?1.15:1),cycle=boost*(1+.08*Math.sin(day/60))*(eco.ev=='recession'?.7:1);
+ const visitors=Object.values(map).filter(c=>['hotel','museum','gardens','arena','airport'].includes(c.t)).length*40*(eco.ev=='tourism'?1.6:1)+(working('conv')?400:0)+Object.values(map).filter(c=>c.her).length*15+(working('waterfront')?250:0)+megaVisitors()+reach('resort')*150;
+ const is=(...t)=>live.filter(b=>t.includes(b.t));
+ const near=b=>{const a=sites.get(b.k);let n=20;homes.forEach(q=>{if(Math.abs(q.a.x-a.x)<=6&&Math.abs(q.a.z-a.z)<=6)n+=q.n});return n};
+ const share=(group,pool,weight)=>{const w=group.map(b=>(weight?weight(b):1)*SLOTS[b.t]*b.grow*(50+b.rep)),sum=w.reduce((x,y)=>x+y,0)||1;group.forEach((b,i)=>b.demand=pool*w[i]/sum*(eco.epi?(eco.epi.limit?.85:.93):1)*(eco.pol&&eco.pol.protest?.97:1)*(cond(map[b.k])<40?.85:1))};
+ const full=b=>SLOTS[b.t]*b.grow*24;
+ share(is('shop','mall'),spend*.75*cycle,near);share(is('market'),(spend*.25+visitors*.5)*cycle,near);share(is('hotel'),visitors*cycle);
+ // producers sell to the city and export the rest, up to what they can make
+ const hands=folk.reduce((n,h)=>n+h.m.filter(p=>p.a>=18&&p.a<67).length,0),posts=live.reduce((n,b)=>n+SLOTS[b.t]*b.grow*.7,0),labour=Math.max(.2,Math.min(1,.35+hands/(posts||1)));
+ ['farm','work','factory','tower','sky','tech'].forEach(t=>is(t).forEach(b=>b.demand=full(b)*(eco.ev=='drought'&&b.t=='farm'?.6:1)*(t=='sky'?.6:.78)*cycle*(.6+b.rep/150)*labour*(working('tech')&&!['farm'].includes(t)?1.12:1)));
+ share(is('conv'),visitors*.6*cycle);
+ const made=t=>is(...t).reduce((n,b)=>n+Math.min(b.demand,b.n*24),0),raw=made(['farm']),goods=made(['work','factory']),retail=made(['shop','mall','market']);
+ const store=is('depot','port','airport'),rawShare=Math.min(1,raw/(goods*.3||1)),goodShare=Math.min(1,goods/(retail*.3||1))*(store.length?1:.6);const farmed=Math.min(1,rawShare+reach('farms')*.3);
+ share(store,(retail*.3*goodShare*.25+goods*.08)*cycle);
+ let tax=0;
+ live.forEach(b=>{
+  const a=sites.get(b.k),cap=Math.round(folk.reduce((n,h)=>n+h.m.reduce((m,p)=>m+(p.j==b.k?PAY[p.e]*.023+6:0),0),0)*(1+(b.pay-1)*.8));b.rev=Math.round(Math.min(b.demand,cap));
+  const input=['shop','mall','market'].includes(b.t)?.35-.1*goodShare:['work','factory'].includes(b.t)?.35-.1*farmed:.12;
+  const freight=(eco.emit?1.04:1)+Math.min(.06,net.jammed*.0015);const rent=Math.round((SLOTS[b.t]*.05+b.n*1.5)*(1+H(a.x,a.z))),util=Math.round(b.n*(window.lack.some(q=>q.name.includes('Water')&&q.have<q.P)?1.2:.6));
+  const wage=Math.round(folk.reduce((n,h)=>n+h.m.reduce((m,p)=>m+(p.j==b.k?(p.w||PAY[p.e]):0),0),0)/100);
+  b.wage=wage;b.tax=Math.round(b.rev*eco.tb/100);b.cost=Math.round(b.rev*input*freight)+rent+util;b.profit=b.rev-b.wage-b.tax-b.cost;tax+=b.tax;
+  b.want=Math.max(2,Math.min(Math.round(SLOTS[b.t]*b.grow),Math.ceil(b.demand/25)));
+  b.stock=Math.max(0,Math.min(30,Math.round(b.stock*.8+(b.demand>cap?1:8*(['shop','mall','market'].includes(b.t)?goodShare:1))*.2*2)));
+  if(syncOnly)return;
+  b.cash=Math.min(SLOTS[b.t]*400,b.cash+b.profit);
+  b.rep=Math.max(10,Math.min(100,b.rep+(b.n>=b.want*.8?.3:-.5)+(a.h===undefined?0:0)));
+  if(b.profit<0){b.lose++;b.gain=0}else{b.lose=Math.max(0,b.lose-2);b.gain++}
+  b.short=b.n<b.want*.7?b.short+1:0;
+  if(b.short>15&&b.pay<1.25&&b.profit>b.wage*.2){b.pay+=.05;b.short=0;note(b,'Raised wages to attract staff')}
+  if(b.gain>40&&b.n>=b.grow*SLOTS[b.t]*.95&&b.grow<1.5){b.grow+=.25;b.gain=0;note(b,'Expanded')}
+  if(b.lose>8&&b.pay>1){b.pay=1;note(b,'Trimmed wages')}
+  if(b.lose>20&&b.pay==1){b.pay=.92;note(b,'Cut costs to stay open')}if(!b.lose&&b.pay<1)b.pay=1;
+  if(b.cash<0&&b.lose>75&&day-b.open>240&&b.n>=b.want*.5){b.shut=day;b.n=b.want=b.rev=b.wage=b.tax=b.cost=b.profit=0;market.closed++;note(b,'Closed after ongoing losses');say(`📉 ${b.name} has closed.`)}
+ });
+ if(!syncOnly)list.filter(b=>b.shut&&day-b.shut>30&&cycle>.95&&(market.sum?market.sum.seeking:0)>=4&&day-b.shut>40&&(()=>{const same=is(b.t);return !same.length||same.reduce((n,q)=>n+q.demand,0)/(same.length+1)>=72})()&&Math.random()<.05).forEach(b=>{const n=open_(b.k,b.t,true);market.opened++;say(`🏪 ${n.name} has opened.`)});
+ // jobs: one per person, matched on education, best payers hire first
+ const places=[];sites.forEach((a,k)=>{const b=market.biz[k];if(b&&b.shut)return;places.push({k,t:a.c.t,b,free:b?b.want:Math.min(PUBLIC[a.c.t],Math.max(2,Math.ceil(stats.pop/60))),pay:b?b.pay:1.05,n:0})});
+ places.sort((x,y)=>y.pay-x.pay);const by=new Map(places.map(q=>[q.k,q]));
+ const seek=[];folk.forEach(h=>h.m.forEach(p=>{const q=p.j&&by.get(p.j);
+  if(q&&q.n<q.free&&p.a>=18&&p.a<67&&(syncOnly||Math.random()>.002)){q.n++;p.u=0;if(!syncOnly&&(p.r||0)<2&&Math.random()<.004){p.r=(p.r||0)+1}}
+  else{p.j='';p.r=0;p.w=0;if(p.a>=18&&p.a<67&&!(p.a<23&&p.e<2&&p.a%2))seek.push(p)}}));
+ seek.sort((x,y)=>y.e-x.e);
+ places.forEach(q=>{q.skill=Math.round(q.free*({tower:.25,sky:.5,uni:.6,high:.5,research:.7,ed:.4,tafe:.3,school:.5,hospital:.4,clinic:.4}[q.t]||0));q.sk=0});
+ by.forEach(q=>{});folk.forEach(h=>h.m.forEach(p=>{const q=p.j&&by.get(p.j);if(q&&p.e==2&&q.sk<q.skill)q.sk++}));
+ const where=new Map();folk.forEach(h=>h.m.forEach(p=>where.set(p,h.h)));
+ const why={'Waiting on hiring':0,'Lack qualifications':0,'Commute too long':0,'Pay too low':0,'No openings':0};
+ seek.forEach(p=>{
+  if(!syncOnly){p.u=(p.u||0)+1;if(p.u<2||Math.random()>.35){why['Waiting on hiring']++;return}}
+  const k=where.get(p),home=homes.get(k),[hx,hz]=k.split(',').map(Number),far=home&&(home.a.cover('train')||home.a.cover('bus'))?30:working('metro')?30:16;
+  let reason='No openings';
+  const q=places.find(q=>{if(q.n>=q.free)return false;const[x,z]=q.k.split(',').map(Number);
+   if(p.e<(MIN[q.t]||0)||(p.e<2&&q.free-q.n<=q.skill-q.sk)){reason='Lack qualifications';return false}
+   if(Math.abs(x-hx)+Math.abs(z-hz)>far){reason='Commute too long';return false}
+   if(p.e==2&&q.pay<1&&(p.u||0)<10){reason='Pay too low';return false}return true});
+  if(q){p.j=q.k;p.u=0;q.n++;if(p.e==2&&q.sk<q.skill)q.sk++}else why[reason]++});
+ folk.forEach(h=>h.m.forEach(p=>{if(p.j)p.w=Math.round(PAY[p.e]*(p.tr?1.2:1)*by.get(p.j).pay*(1+.15*(p.r||0)))}));
+ places.forEach(q=>{if(q.b)q.b.n=q.n});
+ market.jobs=places.reduce((n,q)=>n+q.free,0);
+ market.bizTax=tax*.68;market.homeTax=folk.reduce((n,h)=>n+income(h),0)*eco.tr/100*.018*.65;market.tax=market.bizTax+market.homeTax;
+ const all=folk.flatMap(h=>h.m),workers=all.filter(p=>p.j),force=all.filter(p=>p.a>=18&&p.a<67).length||1,total=k=>list.reduce((n,b)=>n+b[k],0);
+ const seeking=seek.filter(p=>!p.j).length;
+ market.sum={why,seeking,vacancies:places.reduce((n,q)=>n+q.free-q.n,0),skilled:places.reduce((n,q)=>n+Math.max(0,q.skill-q.sk),0),n:list.filter(b=>!b.shut).length,workers:workers.length,unemp:Math.round(100*seeking/(workers.length+seeking||1)),pay:Math.round(workers.reduce((n,p)=>n+p.w,0)/(workers.length||1)),home:Math.round(folk.reduce((n,h)=>n+income(h),0)/(folk.length||1)),rev:total('rev'),cost:total('cost')+total('wage')+total('tax'),profit:total('profit'),demand:Math.round(spend),imports:Math.round(retail*.3*(1-goodShare)+goods*.3*(1-rawShare)),exports:Math.round(Math.max(0,goods-retail*.3))};
+ if(!syncOnly&&day%10==0){market.hist.push([market.sum.rev,market.sum.profit,market.sum.unemp,market.sum.home]);if(market.hist.length>60)market.hist.shift()}
+ if(!syncOnly&&day%3==0&&store.length+is('work','factory').length){const s=is('shop','mall','market');if(s.length){const a=sites.get(s[rnd(s.length)].k);dispatch('freight',a.x,a.z)}}
+}
+let shown='';
+const spark=(i,label,suffix='')=>{const v=market.hist.map(r=>r[i]);if(v.length<2)return `<small>${label}: chart appears after 20 days</small>`;const lo=Math.min(...v),hi=Math.max(...v),pts=v.map((y,j)=>`${(j/(v.length-1)*300).toFixed(0)},${(46-(y-lo)/(hi-lo||1)*42).toFixed(0)}`).join(' ');
+ return `<div class="m"><span>${label}</span><em>${v[v.length-1]}${suffix}</em><svg viewBox="0 0 300 50" style="width:100%;height:46px"><polyline points="${pts}" fill="none" stroke="#e8a32c" stroke-width="3"/></svg></div>`};
+function economyPage(box,row,btn,meter){
+ const S_=market.sum;if(!S_)return box('Economy','<small>Figures appear after the first day.</small>');
+ const b=shown&&market.biz[shown],money_=n=>'$'+Math.round(n).toLocaleString();
+ if(b){const staff=folk.flatMap(h=>h.m.filter(p=>p.j==b.k).map(p=>({h,p})));
+  return box(b.name,`<small>${IND[b.t][0]} · opened day ${b.open}${b.shut?' · CLOSED':''}</small>`+(b.profit<0||b.n<b.want*.7?`<p>⚠ ${b.n<b.want*.7?'Cannot fill its positions. ':''}${b.demand<b.want*15?'Too few customers. ':''}${b.profit<0?'Costs exceed sales.':''}</p>`:'')+row('Staff',`Wants ${b.want}`,`<b>${b.n}</b>`)+meter('Reputation',b.rep,Math.round(b.rep),b.rep>=50)+[['Revenue',b.rev],['Wages',b.wage],['Rent, stock and utilities',b.cost],['Tax',b.tax],['Profit',b.profit],['Cash reserve',b.cash]].map(([l,v])=>row(l,'',`<b>${money_(v)}</b>`)).join('')+row('Stock on hand','',`<b>${b.stock} days</b>`))
+  +box('Staff',staff.slice(0,10).map(({h,p})=>row(fullName(h,p),`${EDU[p.e]}${p.r?' · promoted':''} · $${p.w}/wk`,btn('View',()=>{pick={h,p};page='People'}))).join('')+(staff.length>10?`<small>and ${staff.length-10} more</small>`:''))
+  +box('History',`<small>${b.log.join('<br>')}</small>`)+btn('Back',()=>shown='','wide')}
+ const all=Object.values(market.biz),kinds={};all.forEach(x=>{if(!x.shut)kinds[IND[x.t][0]]=(kinds[IND[x.t][0]]||0)+1});
+ const h=market.hist,growth=h.length>3&&h[h.length-4][0]?Math.round((h[h.length-1][0]/h[h.length-4][0]-1)*100):0;
+ const why_=Object.entries(S_.why||{}).filter(q=>q[1]),moved=Object.entries(flow.why||{});
+ const areas={};Object.values(market.biz).forEach(x=>{const[a,c]=x.k.split(',').map(Number),n=(c<N/2?'North':'South')+' '+(a<river(c)?'West':'East');areas[n]=(areas[n]||0)+x.rev});
+ const list_=(l,none)=>l.map(([k,v])=>row(k,'',`<b>${v}</b>`)).join('')||`<small>${none}</small>`;
+ return box('Jobs',list_([['Job seekers',S_.seeking],['Vacancies',S_.vacancies],['Skilled posts unfilled',S_.skilled]],''))
+ +box('Why people are out of work',list_(why_,'Everyone looking has found work'))
+ +box('Population changes',list_([['Born',flow.born],['Died',flow.died],['Moved in',flow.in],['Moved out',flow.out]],''))
+ +box('Why residents left',list_(moved,'Nobody has left yet'))
+ +box('Activity by area (revenue a day)',list_(Object.entries(areas).map(([k,v])=>[k,'$'+v]),'No businesses yet'))
+ +box('Economy',[['Businesses',S_.n],['Opened / closed',`${market.opened} / ${market.closed}`],['Employed',S_.workers],['Unemployment',S_.unemp+'%'],['Average salary',money_(S_.pay)+'/wk'],['Household income',money_(S_.home)+'/wk'],['Business revenue',money_(S_.rev)],['Business expenses',money_(S_.cost)],['Total profit',money_(S_.profit)],['Growth, last 30 days',growth+'%'],['Shopping demand',money_(S_.demand)],['Imports / exports',`${money_(S_.imports)} / ${money_(S_.exports)}`]].map(([l,v])=>row(l,'',`<b>${v}</b>`)).join(''))
+ +box('Trends',spark(0,'Revenue')+spark(1,'Profit')+spark(2,'Unemployment','%')+spark(3,'Household income'))
+ +box('By industry',Object.entries(kinds).map(([k,v])=>row(k,'',`<b>${v}</b>`)).join('')||'<small>No businesses yet</small>')
+ +box('Businesses',all.sort((x,y)=>x.profit-y.profit).slice(0,12).map(x=>row(x.name,x.shut?'Closed':`${x.n} staff · ${money_(x.profit)} a day`,btn('View',()=>shown=x.k))).join('')+'<small>Weakest first. Tap a building on the map to see any other.</small>');
+}
+// ===== Stage 3.2: major projects (one of each) =====
+// name, cost, stage needed, running cost a day, benefit
+const PROJ={waterfront:['🌉 Waterfront',45000,1,60,'Nearby homes happier, 250 visitors a day'],bigpark:['🌲 Great Park',35000,1,40,'Nearby homes happier, parks for 2,000'],
+ conv:['🎪 Expo Centre',60000,2,100,'400 visitors a day for shops, food and hotels'],medical:['🚑 Medical City',80000,2,200,'Health care for 1,500, healthier residents'],
+ campus:['🔬 Campus',90000,2,180,'More degrees, businesses 8% more productive'],tech:['💡 Tech Precinct',120000,2,120,'Offices and factories earn 12% more'],metro:['🚇 Metro Hub',100000,2,160,'Less traffic, longer commutes possible']};
+const has=t=>Object.values(map||{}).some(c=>c.t==t);
+const working=t=>stats.all&&stats.all.some(a=>a.c.t==t&&a.road&&!a.c.build);
+const credit=()=>8000+(stats.pop||0)*15;
+function projectModel(g,t,x,z){
+ part(g,BOX,'#b9b4a4',0,.02,0,.98,.04,.98);
+ if(t=='bigpark'){part(g,BOX,'#4f8a3a',0,.045,0,.96,.02,.96);part(g,CYL,'#2d6f91',.12,.065,.08,.36,.02,.3);[[-.3,-.3],[.3,-.3],[-.3,.1],[-.1,.32],[.32,.32],[0,-.3]].forEach(q=>tree(g,q[0],q[1],.55));return}
+ if(t=='waterfront'){part(g,BOX,'#a98b63',0,.06,.22,.96,.05,.4);[-.3,0,.3].forEach((a,i)=>{part(g,BOX,['#c2412f','#eeeeee','#2b5fa8'][i],a,.16,-.2,.24,.24,.3);part(g,CONE,'#8a3f32',a,.34,-.2,.28,.12,.34)});return}
+ const col={conv:'#d5d8d6',medical:'#f1eee6',campus:'#a9573f',tech:'#7f9fb5',metro:'#596066'}[t];
+ part(g,BOX,col,-.2,.3,-.15,.5,.56,.5);windows(g,.2,.5,.5);windows(g,.42,.5,.5);part(g,BOX,col,.22,.16,.18,.46,.28,.52);
+ if(t=='conv')part(g,CYL,'#aab0b3',.18,.34,.16,.5,.1,.5);if(t=='medical'){part(g,BOX,'#c2412f',-.2,.6,-.15,.3,.02,.08);part(g,BOX,'#c2412f',-.2,.6,-.15,.08,.02,.3)}
+ if(t=='campus'){part(g,BOX,'#d9d2c3',.2,.5,-.25,.14,.9,.14);part(g,CONE,'#4a4f57',.2,1.02,-.25,.18,.16,.18)}if(t=='tech')part(g,BALL,glass,.22,.36,.18,.34,.3,.34);if(t=='metro')part(g,BOX,'#e8a32c',.22,.34,.18,.48,.05,.54);
+}
+function projectBox(box,row){
+ return box('Major projects (optional)',Object.entries(PROJ).map(([k,[n,c,st,up,why]])=>row(n,`${why}. Runs at $${up} a day`,`<b>${has(k)?'Built':eco.stage<st?'🔒 '+STAGES[st][0]:'$'+c.toLocaleString()}</b>`)).join('')+'<small>Place them from the Projects tab on the bottom bar.</small>');
+}
+// ===== Stage 4: trips, road capacity, transit lines, parking, incidents =====
+const MODE={bus:['Bus',40,4],tram:['Tram',120,9],train:['Rail',400,30],metro:['Metro',800,45]},FREQ=['every 20 min','every 10 min','every 5 min'],FM=[1,2,4];
+const modeOf=t=>t=='metrostn'||t=='metro'?'metro':MODE[t]?t:null;
+let net={load:{},paths:[],lines:[],share:{car:0,transit:0,walk:0},fares:0,cost:0,commute:0,short:0,spaces:0,parked:0,jammed:0},heat=false;
+const capOf=c=>(c.hw?700:c.w?350:150)*(c.r?1.3:1)*(eco.smart?1.25:1);
+const xz=k=>k.split(',').map(Number),dist=(a,b)=>{const p=xz(a),q=xz(b);return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])};
+function syncLines(){
+ eco.lines=eco.lines||[];eco.fare=eco.fare??2;
+ const stops={};Object.entries(map).forEach(([k,c])=>{const m=modeOf(c.t);if(m&&!c.build)stops[k]=m});
+ eco.lines.forEach(l=>l.stops=l.stops.filter(k=>stops[k]==l.mode));
+ for(const k in stops)if(!eco.lines.some(l=>l.stops.includes(k))){let l=eco.lines.find(l=>l.mode==stops[k]);if(!l)eco.lines.push(l={mode:stops[k],stops:[],freq:1});l.stops.push(k)}
+ eco.lines=eco.lines.filter(l=>l.stops.length);
+}
+function simulate(){
+ syncLines();
+ const lines=eco.lines.map(l=>({...l,riders:0,cap:l.stops.length>1?MODE[l.mode][1]*FM[l.freq]*l.stops.length*2:0,left:0}));lines.forEach(l=>l.left=l.cap);
+ const open=k=>map[k]&&map[k].t=='road'&&!map[k].acc&&!map[k].broke,load={},paths=[];
+ const at=t=>Object.keys(map).filter(k=>t.includes(map[k].t)&&!map[k].build);
+ const shops=at(['shop','market','mall']),fun=at(['park','plaza','cinema','gardens','arena','field','museum','bigpark','waterfront']),schools=at(['school','uni']);
+ const near=(h,l)=>l.reduce((b,k)=>!b||dist(h,k)<dist(h,b)?k:b,null);
+ const trips={};const add=(h,d,n,type)=>{if(!d)return;const id=h+'>'+d;(trips[h]=trips[h]||{})[id]=trips[h][id]||{d,n:0,type};trips[h][id].n+=n};
+ folk.forEach(h=>{h.m.forEach(p=>{if(p.j&&map[p.j])add(h.h,p.j,1,'work');else if(p.a>=5&&p.a<18)add(h.h,near(h.h,schools),.6,'school')});add(h.h,near(h.h,shops),h.m.length*.25,'shop');add(h.h,near(h.h,fun),h.m.length*.12,'fun')});
+ let car=0,ride=0,walk=0,steps=0,drivers=0;const park={};
+ const pricey=Math.max(0,1-(eco.free?0:eco.fare)*.12);
+ for(const h in trips){
+  const [hx,hz]=xz(h),from={},queue=[];
+  roadsBy(hx,hz).forEach(n=>{const k=n+'';if(open(k)&&!(k in from)){from[k]='';queue.push(k)}});
+  for(let i=0;i<queue.length;i++){const [x,z]=xz(queue[i]);DIRS.forEach(([p,q])=>{const k=(x+p)+','+(z+q);if(!(k in from)&&open(k)){from[k]=queue[i];queue.push(k)}})}
+  for(const t of Object.values(trips[h])){
+   let n=t.n;if(dist(h,t.d)<=3){walk+=n;continue}
+   for(const l of lines){if(!n)break;if(l.left<=0||!l.stops.some(s=>dist(s,h)<=4)||!l.stops.some(s=>dist(s,t.d)<=4))continue;
+    const take=Math.min(l.left,n*Math.min(.85,(.35+.12*l.freq+(l.mode=='metro'?.15:0))*(.4+.6*pricey)));l.left-=take;l.riders+=take;ride+=take;n-=take}
+   if(eco.parking)n*=.9;
+   const [x,z]=xz(t.d);let end=null;roadsBy(x,z).forEach(q=>{const k=q+'';if(k in from&&(!end||dist(k,h)<dist(end,h)))end=k});
+   if(!end){walk+=n;continue}
+   const path=[];for(let k=end;k;k=from[k]){load[k]=(load[k]||0)+n;path.push(xz(k))}path.reverse();
+   car+=n;if(t.type=='work'){steps+=path.length*n;drivers+=n}
+   if(t.type!='school')park[t.d]=(park[t.d]||0)+n;
+   if(path.length>1)paths.push({path,n,type:t.type});
+  }
+ }
+ // parking: kerb space plus car parks near each destination
+ const roads=at(['road']),lots=at(['carpark']);let short=0,spaces=0,parked=0;
+ Object.entries(park).forEach(([d,n])=>{const kerb=roads.filter(k=>dist(k,d)<=2&&!map[k].hw).length*8+lots.filter(k=>dist(k,d)<=4).length*150;parked+=n;spaces+=Math.min(kerb,n);short+=Math.max(0,n-kerb)});
+ const total=car+ride+walk||1,operating=lines.reduce((n,l)=>n+l.stops.length*MODE[l.mode][2]*[.7,1,1.6][l.freq],0);
+ net={load,paths,lines,share:{car:Math.round(car/total*100),transit:Math.round(ride/total*100),walk:Math.round(walk/total*100)},fares:eco.free?0:ride*eco.fare*.1,cost:operating,commute:drivers?steps/drivers:0,short:Math.round(short),spaces:Math.round(spaces),parked:Math.round(parked),jammed:roads.filter(k=>(load[k]||0)>capOf(map[k])).length};
+ transitShow();heatShow();
+}
+function pickPath(){
+ const h=phase(),want=h==1?['work','school']:h==3?['work','school']:['shop','fun'];let list=net.paths.filter(p=>want.includes(p.type));if(!list.length)list=net.paths;
+ let r=Math.random()*list.reduce((n,p)=>n+p.n,0);const p=list.find(p=>(r-=p.n)<=0)||list[0];return h==3?[...p.path].reverse():p.path;
+}
+const heats=new THREE.Group();S.add(heats);
+const HEAT=[0x2fbf5f,0xf0b020,0xe0402f].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75,depthWrite:false}));
+function heatShow(){heats.clear();if(!heat)return;for(const k in map){const c=map[k];if(c.t!='road')continue;const [x,z]=xz(k),v=(net.load[k]||0)/capOf(c),q=new THREE.Mesh(FLAT,HEAT[v>1?2:v>.6?1:0]);q.rotation.x=-Math.PI/2;q.position.set(pos(x),H(x,z)+.09,pos(z));q.scale.set(.8,.8,1);heats.add(q)}}
+const service=new THREE.Group();S.add(service);let runs=[];
+function transitShow(){
+ service.clear();runs=[];
+ net.lines.filter(l=>(l.mode=='bus'||l.mode=='tram')&&l.stops.length>1).forEach(l=>{
+  let path=[];for(let i=0;i+1<l.stops.length;i++){const leg=walk(xz(l.stops[i]),xz(l.stops[i+1]));if(leg)path=path.concat(leg)}
+  if(path.length<2)return;
+  for(let v=0;v<=l.freq;v++){const g=new THREE.Group(),len=l.mode=='tram'?.6:.4;part(g,BOX,l.mode=='tram'?'#c2412f':'#e8a32c',0,.14,0,.13,.14,len);part(g,BOX,glass,0,.17,0,.14,.06,len*.85);service.add(g);runs.push({g,path,at:(path.length-1)*v/(l.freq+1),dir:1})}
+ });
+}
+function transit(dt){
+ runs.forEach(v=>{v.at+=dt*v.dir*1.4;if(v.at>=v.path.length-1){v.at=v.path.length-1;v.dir=-1}if(v.at<=0){v.at=0;v.dir=1}
+  const i=Math.min(v.path.length-2,v.at|0),a=v.path[i],b=v.path[i+1],t=v.at-i,dx=(b[0]-a[0])*v.dir,dz=(b[1]-a[1])*v.dir;
+  v.g.position.set(pos(a[0]+(b[0]-a[0])*t)+dz*.12,roadY(a,b,t),pos(a[1]+(b[1]-a[1])*t)-dx*.12);if(dx||dz)v.g.rotation.y=Math.atan2(dx,dz)});
+}
+function mishaps(){
+ if(day<90)return;
+ for(const k in map){const c=map[k];if(c.acc&&!--c.acc)draw(...xz(k))}
+ const busy=Object.keys(net.load).filter(k=>map[k]&&net.load[k]>capOf(map[k])*.5);
+ if(busy.length&&Math.random()<.008*DIFF[eco.diff].risk){const k=busy[rnd(busy.length)],[x,z]=xz(k);map[k].acc=6;draw(x,z);say('🚧 Accident: a road is closed for a few days.');dispatch('crime',x,z)}
+}
+function trafficPage(box,row,btn,meter){
+ const s=net.share;
+ return box('How people travel',meter('By car',s.car,s.car+'%',s.car<70)+meter('Public transport',s.transit,s.transit+'%',true)+meter('On foot',s.walk,s.walk+'%',true))
+ +box('Congestion',row('Jammed road tiles','Upgrade to Avenue or Highway',`<b>${net.jammed}</b>`)+row('Average drive to work','In road tiles',`<b>${net.commute.toFixed(1)}</b>`)+row('Parking','Build a car park near busy places',`<b>${net.short?net.short+' short':'Enough'}</b>`)+btn(heat?'Hide traffic heatmap':'Show traffic heatmap',()=>{heat=!heat;heatShow();if(heat)dash.style.display='none'},'wide'))
+ +box('Fares',row('Fare a trip',eco.free?'Free transit policy is on':'Higher fares mean fewer riders',`<div class="step">${btn('−',()=>{eco.fare=Math.max(0,eco.fare-1);simulate()})}<b>$${eco.fare}</b>${btn('+',()=>{eco.fare=Math.min(6,eco.fare+1);simulate()})}</div>`)+row('Fares a day','',`<b>$${Math.round(net.fares)}</b>`)+row('Running costs a day','',`<b>$${Math.round(net.cost)}</b>`))
+ +box('Routes',net.lines.map((l,i)=>row(`${MODE[l.mode][0]} line ${i+1}`,`${l.stops.length} stops · ${FREQ[l.freq]} · ${l.stops.length<2?'needs 2 stops':Math.round(l.riders)+' of '+l.cap+' riders'}`,btn('Timetable',()=>{eco.lines[i].freq=(l.freq+1)%3;simulate()}))).join('')||'<small>Place two or more bus, tram, rail or metro stops to start a route.</small>');
+}
+// ===== Stage 5: property, condition, rents, ownership, heritage =====
+const STYLES=['Heritage','Classic','Modern'];
+const homeCap=c=>c.dorm?40:c.th||c.mx?((c.l||1)>1?[30,50][c.l-2]:c.th?22:20):[16,30,50][(c.l||1)-1];
+const bizType=c=>c.mx?'shop':c.t;
+const works_=c=>Math.round((TOOLS[c.th?'town':c.mx?'mixed':c.t]||[0,500])[1]*(c.her?.6:.35))+200;
+const cond=c=>Math.round(c.cond??100);
+function ageing(){
+ const k=[1.6,1,.4][eco.fund];let cap=0,used=0;
+ for(const key in map){const c=map[key];if(c.t=='road'||c.t=='part'||c.build)continue;
+  c.age=(c.age||0)+1;c.cond=Math.max(0,(c.cond??100)-.08*k);
+  if(c.t=='home'){cap+=homeCap(c);used+=c.p||0}
+  // owners and profitable businesses look after their own buildings
+  const b=market.biz[key];
+  if(c.cond<55&&Math.random()<.012&&((c.t=='home'&&(c.p>0&&(Math.random()<.6||folk.some(h=>h.h==key&&h.o))))||(b&&b.cash>works_(c)*.3))){c.cond=95;if(b)b.cash-=works_(c)*.3;draw(...xz(key))}
+  else if(c.cond<40&&!c.worn){c.worn=1;draw(...xz(key))}
+  if(c.worn&&c.cond>=40){delete c.worn;draw(...xz(key))}
+ }
+ // rents rise when homes are scarce and fall when many stand empty
+ eco.vac=cap?Math.round(100*(1-used/cap)):0;
+ eco.ri=Math.max(.8,Math.min(1.35,(eco.ri||1)+(eco.vac<8?.002:eco.vac>20?-.002:0)));
+ folk.forEach(h=>{if(!h.o&&Math.random()<.002&&(h.m.every(p=>p.a>=67)||income(h)>1600))h.o=1});
+}
+function renovate(key){const c=map[key],cost=works_(c);if(money<cost)return say('Not enough money');money-=cost;c.cond=100;delete c.worn;draw(...xz(key));calc();hud();save();say(`🔨 Renovated for $${cost}.`)}
+function redevelop(key){const c=map[key],cost=1500*(c.l||1);if(c.her)return say('Heritage buildings are protected.');if(money<cost)return say(`Redeveloping costs $${cost}.`);money-=cost;c.l=(c.l||1)+1;c.cond=100;c.age=0;c.st=eco.style??2;delete c.worn;c.build=c.bt=4;draw(...xz(key));calc();hud();save();say('🏗 Redevelopment started.')}
+function propertyInfo(x,z){
+ const key=x+','+z,c=map[key];if(!c||c.t=='road')return;const i=$('info'),a=stats.all.find(a=>a.x==x&&a.z==z);
+ const owners=folk.filter(h=>h.h==key),line=document.createElement('div');
+ line.textContent=`🏷 ${c.her?'Heritage · ':''}${c.st!=null?STYLES[c.st]+' · ':''}condition ${cond(c)}% · age ${c.age||0} days · value $${Math.round(value(a)/1000)}k`+(c.t=='home'?` · ${owners.filter(h=>h.o).length} own, ${owners.filter(h=>!h.o).length} rent · ${c.p||0} of ${homeCap(c)} places`:'');i.appendChild(line);
+ const add=(t,fn)=>{const q=document.createElement('button');q.textContent=t;q.onclick=fn;i.appendChild(q)};
+ if(cond(c)<90)add(`Renovate $${works_(c)}`,()=>renovate(key));
+ if(c.t=='home'&&(c.l||1)<3&&!c.her)add(`Redevelop $${1500*(c.l||1)}`,()=>redevelop(key));
+ if(c.her||(c.age||0)>=200)add(c.her?'Remove protection':'Protect as heritage',()=>{c.her=!c.her;draw(x,z);save();say(c.her?'🏛 Now protected. It cannot be cleared or redeveloped.':'Protection removed.')});
+ clearTimeout(say.t);
+}
+let landMap=false;
+function propertyPage(box,row,btn,meter){
+ const all=Object.entries(map).filter(([k,c])=>c.t!='road'&&c.t!='part'),homes=stats.all.filter(a=>a.c.t=='home'),val=homes.length?Math.round(homes.reduce((n,a)=>n+value(a),0)/homes.length/1000):0;
+ const owners=folk.length?Math.round(100*folk.filter(h=>h.o).length/folk.length):0,worn=all.filter(([k,c])=>cond(c)<40),civic=all.filter(([k,c])=>PUBLIC[c.t]&&cond(c)<70),cost=civic.reduce((n,[k,c])=>n+works_(c),0);
+ return box('Housing market',row('Average home value','',`<b>$${val}k</b>`)+row('Rent level','Rises when homes are scarce',`<b>${Math.round((eco.ri||1)*100)}%</b>`)+row('Empty places','',`<b>${eco.vac??0}%</b>`)+meter('Households that own',owners,owners+'%',true))
+ +box('Buildings',row('Run-down (under 40%)','Tap one to renovate it',`<b>${worn.length}</b>`)+row('Heritage protected','',`<b>${all.filter(q=>q[1].her).length}</b>`)+btn(`Renovate public buildings · $${cost}`,()=>{money-=cost;civic.forEach(([k,c])=>{c.cond=100;delete c.worn;draw(...xz(k))})},'wide',!civic.length||money<cost))
+ +box('Style for new buildings',`<div class="seg">${STYLES.map((t,i)=>btn(t,()=>eco.style=i,(eco.style??1)==i?'on':'')).join('')}</div>`)
+ +box('Land value',btn(landMap?'Hide land value map':'Show land value map',()=>{landMap=!landMap;landShow();if(landMap)dash.style.display='none'},'wide')+'<small>Green is most valuable, red least.</small>');
+}
+const lands=new THREE.Group();S.add(lands);
+function landShow(){lands.clear();if(!landMap)return;calc();stats.all.filter(a=>a.c.t=='home').forEach(a=>{const v=value(a),q=new THREE.Mesh(FLAT,HEAT[v>650000?0:v>500000?1:2]);q.rotation.x=-Math.PI/2;q.position.set(pos(a.x),H(a.x,a.z)+1.3,pos(a.z));q.scale.set(.6,.6,1);lands.add(q)})}
+// ===== Stage 6: politics and government =====
+const PARTY=[['Your team','#e8a32c'],['Progress Party','#2b5fa8'],['Green Community','#2faa66'],['Ratepayers','#c2412f']];
+const PROMISE={tax:['Keep home tax at 10% or less',()=>eco.tr<=10],park:['Add another park',p=>countOf('park','gardens','bigpark')>p.base],jobs:['Unemployment under 8%',()=>(market.sum?.unemp??0)<8],roads:['Fewer than 8 jammed road tiles',()=>net.jammed<8],health:['Enough health care for everyone',()=>!window.lack?.some(q=>q.name.includes('Health')&&q.have<q.P)]};
+const countOf=(...t)=>Object.values(map).filter(c=>t.includes(c.t)).length;
+const pol=()=>eco.pol=eco.pol||{seats:[5,2,1,1],approval:55,boost:0,promise:null,offer:null,protest:null,dirty:0,log:[],wins:0,losses:0};
+const record=t=>{const P=pol();P.log.unshift(`Day ${day}: ${t}`);P.log.length=Math.min(P.log.length,10)};
+function voters(){
+ const unemp=market.sum?.unemp??0,debt=money<0?10:0,base=(stats.happy??55)*.9+12,P=pol();
+ return [['Families',base-(eco.tr-10)*2-(window.lack?.filter(q=>q.have<q.P).length||0)*1.5],['Workers',base-unemp*.8-Math.min(12,net.jammed*.4)],['Retirees',base-(eco.tr-10)*3-debt],['Business owners',base-(eco.tb-10)*4+(market.sum?.profit>0?4:-6)]].map(([n,v])=>[n,Math.round(Math.max(3,Math.min(97,v+P.boost-debt/2)))]);
+}
+const backing=()=>{const P=pol(),a=P.approval;return P.seats[0]+(a>45?P.seats[1]:0)+(a>60?P.seats[2]:0)+(a>70?P.seats[3]:0)+(P.boost>=8?1:0)};
+function councilVote(name){const yes=Math.min(9,backing());if(yes>=5){record(`Council approved ${name}, ${yes} votes to ${9-yes}.`);return true}record(`Council rejected ${name}, ${yes} votes to ${9-yes}.`);say(`🏛 Council voted down ${name}. Lift your approval or hold a consultation.`);return false}
+function consult(){const P=pol(),cost=1500+stats.pop*2|0;if(money<cost||P.boost>=8)return;money-=cost;P.boost=10;record('Held a public consultation.');if(P.protest){P.protest=null;record('Protesters went home after being heard.')}}
+const OFFERS=[['Developer donation','A developer offers $8,000 for quick approvals.',()=>{money+=8000;pol().dirty+=1},()=>{pol().boost+=2}],
+['Business lobby','Lobbyists want business tax cut by 2%.',()=>{eco.tb=Math.max(5,eco.tb-2);pol().seats=[...pol().seats]},()=>{pol().boost-=3}],
+['Green petition','Residents ask for clean air rules.',()=>{eco.clean=true;pol().boost+=4},()=>{pol().boost-=4}],
+['Union claim','Public staff ask for more funding.',()=>{eco.svc=2;pol().boost+=4},()=>{pol().boost-=4}]];
+function politics(){
+ const P=pol();if(best<300&&stats.pop<300)return;
+ const v=voters(),target=v.reduce((n,q)=>n+q[1],0)/v.length;P.approval=Math.round((P.approval+(target-P.approval)*.15)*10)/10;
+ P.boost*=.97;if(Math.abs(P.boost)<.5)P.boost=0;
+ if(!P.offer&&day%45==20){P.offer=rnd(OFFERS.length);say(`📨 ${OFFERS[P.offer][0]}: see 📊 Council.`)}
+ if(P.dirty&&Math.random()<.004*P.dirty){const fine=6000*P.dirty;money-=fine;P.boost-=15;P.dirty=0;record(`Corruption investigation: fined $${fine}.`);say('🔍 A corruption investigation has hit your council.')}
+ const gripe=eco.tr>=14||eco.tb>=14?'high taxes':net.jammed>25?'traffic':(market.sum?.unemp??0)>15?'job losses':P.approval<35?'the council':null;
+ if(!P.protest&&gripe&&Math.random()<.02){P.protest={why:gripe,days:10};record(`Protests over ${gripe}.`);say(`📣 Residents are protesting over ${gripe}.`)}
+ if(P.protest&&(--P.protest.days<=0||!gripe)){P.protest=null;record('The protests ended.')}
+ if(day%120==100){P.offer=null;say('🗳 The election campaign has started. Make a promise in 📊 Council.')}
+ if(day%120==0){
+  const kept=P.promise&&PROMISE[P.promise.k][1](P.promise);
+  const share=Math.max(10,Math.min(85,P.approval+(P.promise?(P.made===day?0:kept?7:-9):0)+P.boost/2));
+  const rest=100-share,w=[1+Math.max(0,(market.sum?.unemp??0)-5)/10,1+((window.lack?.filter(q=>q.have<q.P).length)||0)/6,1+Math.max(0,eco.tr-10)/3],t=w[0]+w[1]+w[2];
+  const votes=[share,...w.map(q=>rest*q/t)],seats=votes.map(q=>Math.floor(q*9/100));while(seats.reduce((a,b)=>a+b,0)<9){const i=votes.map((q,i)=>q*9/100-seats[i]);seats[i.indexOf(Math.max(...i))]++}
+  P.seats=seats;const won=share>=45;if(won){P.wins++;money+=5000}else{P.losses++;if(money>3000)money-=3000;eco.tr=10}
+  if(P.promise)record(`Promise ${kept?'kept':'broken'}: ${PROMISE[P.promise.k][0]}.`);
+  record(`Election: you won ${Math.round(share)}% and ${seats[0]} of 9 seats.`);say(won?`🗳 Re-elected with ${Math.round(share)}%. $5,000 grant.`:`🗳 You lost the majority (${Math.round(share)}%). $3,000 penalty, home tax reset.`);
+  P.promise=null;
+ }
+}
+const crowd=new THREE.Group();S.add(crowd);
+function showCrowd(){const P=eco&&eco.pol,on=!!(P&&P.protest);if(on==!!crowd.children.length)return;crowd.clear();if(!on)return;const k=Object.keys(map).find(q=>map[q].t=='road');if(!k)return;const[x,z]=xz(k);for(let i=0;i<10;i++){const g=person(i);g.position.set(pos(x)+(i%5)*.18-.36,H(x,z)+.06,pos(z)+(i/5|0)*.2-.1);part(g,BOX,'#eeeeee',0,.34,0,.16,.1,.02);crowd.add(g)}}
+function councilPage(box,row,btn,meter){
+ const P=pol(),v=voters(),campaign=day%120>=100,offer=P.offer!=null&&OFFERS[P.offer];
+ return box('Approval',meter('Overall',P.approval,Math.round(P.approval)+'%',P.approval>=45)+v.map(([n,q])=>meter(n,q,q+'%',q>=45)).join('')+`<small>You need 45% to keep your majority. Election in ${120-day%120} days.</small>`)
+ +box('Council · 9 seats',PARTY.map(([n,c],i)=>row(`<span style="color:${c}">●</span> ${n}`,'',`<b>${P.seats[i]}</b>`)).join('')+`<small>Major projects need 5 votes. You can count on ${Math.min(9,backing())}.</small>`)
+ +(offer?box('On your desk: '+offer[0],`<small>${offer[1]}</small><div class="seg">${btn('Accept',()=>{offer[2]();record('Accepted: '+offer[0]);P.offer=null},'on')}${btn('Refuse',()=>{offer[3]();record('Refused: '+offer[0]);P.offer=null})}</div>`):'')
+ +(P.protest?box('📣 Protest',`<small>Over ${P.protest.why}. It costs local shops trade until it ends.</small>`):'')
+ +box(campaign?'Campaign promise':'Promises open in the last 20 days',P.promise?row(PROMISE[P.promise.k][0],'Checked at the following election','<b>Made</b>'):campaign?Object.entries(PROMISE).map(([k,[t]])=>row(t,'',btn('Promise',()=>{P.promise={k,base:countOf('park','gardens','bigpark')};P.made=day;P.boost+=5;record('Promised: '+t)}))).join(''):'<small>A kept promise wins votes. A broken one loses more.</small>')
+ +box('Consultation',btn(`Hold a public consultation · $${1500+stats.pop*2|0}`,consult,'wide',P.boost>=8||money<1500+stats.pop*2))
+ +box('Record',`<small>Won ${P.wins} · lost ${P.losses}<br>${P.log.join('<br>')||'Nothing yet'}</small>`);
+}
+// ===== Press and hold details =====
+const ABOUT={move:'Drag to look around. Tap anything to inspect it.',road:'Links buildings. 150 trips before it jams.',avenue:'Wider road for 350 trips.',hwy:'Fast road for 700 trips.',blvd:'Tree-lined road that lifts happiness.',round:'Traffic circle: 30% more capacity.',doze:'Removes a building or road.',home:'Detached house. Can grow denser.',town:'Terraced homes on one tile.',apart:'Mid-rise units.',mixed:'Homes above a real shop.',shop:'Sells to nearby households.',market:'Food and dining.',mall:'Large retail centre.',work:'Factory making goods.',factory:'Large foundry.',farm:'Raw materials for industry.',depot:'Warehouse that moves local goods.',tower:'Office jobs for educated workers.',sky:'Very large office tower.',hotel:'Draws visitors.',police:'Fights crime.',fire:'Sends fire trucks.',school:'Teaches children.',uni:'Degrees for young adults.',library:'Learning for neighbours.',clinic:'Local health care.',hospital:'Major health care and ambulances.',park:'Join parks together for bigger bonuses.',plaza:'A meeting place.',gardens:'Beautiful gardens.',museum:'Culture and visitors.',field:'Local sport.',cinema:'Entertainment.',arena:'Stadium: citywide pride.',power:'Powers 30 buildings.',solar:'Clean power for 12.',wind:'Clean power for 8.',water:'Drinking water.',sewage:'Treats waste water.',waste:'Garbage trucks.',bus:'Bus stop. Two or more make a route.',tram:'Tram stop.',train:'Rail station.',metrostn:'Metro stop.',carpark:'150 extra parking spaces.',port:'River freight and income.',airport:'Visitors and freight.'};
+const tip=document.createElement('div');tip.className='p';tip.id='tip';document.body.appendChild(tip);
+function holdable(b,k){let t,held=false;b.onpointerdown=()=>{held=false;t=setTimeout(()=>{held=true;details(k)},450)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(t);b.oncontextmenu=e=>e.preventDefault();const tap=b.onclick;b.onclick=e=>{if(held){held=false;return}tap(e)}}
+// ===== Stage 7: environment and utilities =====
+let env={air:0,water:0,noise:0,heat:0,green:0,co2:0,list:[]},airMap=false;
+const RULES=[['emit','Emissions standards','Cleaner air; business costs a little more'],['build','Green building code','Cooler streets; $0.05 a resident daily'],['river','River protection','Cleaner river; $0.04 a resident daily']];
+const SRC={work:[6,4,3],factory:[10,5,5],power:[9,5,3],airport:[6,7,10],arena:[0,3,6],sewage:[4,3,0],waste:[5,3,2],train:[0,3,4],recycle:[2,2,2]},GREEN={park:[3,3],gardens:[5,4],bigpark:[9,7],blvd:[2,1],plaza:[1,1],field:[2,2]};
+function envCalc(all){
+ const homes=all.filter(a=>a.c.t=='home'),gap=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z));
+ const dirty=all.filter(a=>(SRC[a.c.t]||(a.c.t=='road'&&a.c.j))&&!a.c.build),greens=all.filter(a=>GREEN[a.c.t]||(a.c.t=='road'&&a.c.b));
+ const solid=new Set(all.filter(b=>b.c.t!='road'&&b.c.t!='part'&&!GREEN[b.c.t]).map(b=>b.x*100+b.z));
+ homes.forEach(h=>{let air=0,noise=0,cool=0;
+  dirty.forEach(b=>{const q=SRC[b.c.t],r=q?q[1]:2,d=Math.max(Math.abs(h.x-b.x),Math.abs(h.z-b.z));if(d<=r){const p=q?q[0]:2,n=q?q[2]:3;air+=p*(1-d/(r+1));noise+=n*(1-d/(r+1))}});
+  greens.forEach(b=>{const[g,r]=GREEN[b.c.t]||[2,1];if(gap(h,b)<=r)cool+=g});
+  let dense=0;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(solid.has((h.x+i)*100+h.z+j))dense++;
+  h.air=Math.max(0,Math.min(100,(air*(eco.emit?.7:1)*(done('greenbelt')?.6:1)-cool*.7)*4));h.noise=Math.min(100,noise*6);h.heat=Math.max(0,Math.min(100,dense*5-cool*6-(eco.build?15:0)))});
+ const avg=k=>homes.length?Math.round(homes.reduce((n,h)=>n+h[k],0)/homes.length):0;
+ const spill=all.filter(a=>['work','factory','sewage'].includes(a.c.t)&&Math.abs(a.x-river(a.z))<=3).length*9;
+ const short=(window.lack||[]).find(q=>q.name.includes('Sewage'));
+ const water=Math.max(0,Math.min(100,(spill+(short&&short.P?Math.max(0,1-short.have/short.P)*40:0)-countOf('treatment')*30)*(eco.river?.6:1)));
+ env={air:avg('air'),noise:avg('noise'),heat:avg('heat'),water:Math.round(water),green:Math.round(100*(1-all.filter(a=>!GREEN[a.c.t]).length/Math.max(1,(N-2*margin())**2))),co2:eco.co2||0,list:homes};
+}
+function lineLoss(all){
+ if(!all.length)return 1;const src=all.filter(a=>['power','solar','wind','substation'].includes(a.c.t)),users=all.filter(a=>['home','shop','work','tower'].includes(a.c.t));
+ if(!src.length||!users.length)return 1;
+ const far=users.filter(u=>!src.some(s=>Math.abs(s.x-u.x)+Math.abs(s.z-u.z)<=12)).length/users.length;
+ const store=eco.ev=='heatwave'||eco.ev=='blackout'?Math.min(.4,all.filter(a=>a.c.t=='battery').length*.1):0;
+ return 1-far*.15+store;
+}
+const climate=()=>Math.min(1,(eco.co2||0)/100);
+function environment(){
+ const out=countOf('power')*3+countOf('factory')*2+countOf('work')+net.share.car*countOf('road')*.0004+countOf('airport')*4;
+ const sink=countOf('solar','wind')*1.5+countOf('park','gardens')*.3+countOf('bigpark')*3+(eco.emit?out*.25:0);
+ eco.co2=Math.max(0,Math.min(100,(eco.co2||0)+(out-sink)*.0015));
+}
+const airs=new THREE.Group();S.add(airs);
+function airShow(){airs.clear();if(!airMap)return;calc();env.list.forEach(a=>{const q=new THREE.Mesh(FLAT,HEAT[a.air>45?2:a.air>15?1:0]);q.rotation.x=-Math.PI/2;q.position.set(pos(a.x),H(a.x,a.z)+1.35,pos(a.z));q.scale.set(.65,.65,1);airs.add(q)})}
+function envPage(box,row,btn,meter){
+ const bad=(l,v)=>meter(l,v,v+'%',v<30);
+ return box('Living conditions',bad('Air pollution',env.air)+bad('River pollution',env.water)+bad('Noise',env.noise)+bad('Urban heat',env.heat)+meter('Green space',env.green,env.green+'%',env.green>=40)+btn(airMap?'Hide air quality map':'Show air quality map',()=>{airMap=!airMap;airShow();if(airMap)dash.style.display='none'},'wide'))
+ +box('Climate',meter('Emissions build-up',Math.round(eco.co2||0),Math.round(eco.co2||0)+'%',(eco.co2||0)<30)+`<small>Higher build-up brings more floods and storms. Solar, wind, parks and standards slow it.</small>`)
+ +box('Rules',RULES.map(([k,t,sub])=>row(t,sub,btn('<u></u>',()=>eco[k]=!eco[k],'sw'+(eco[k]?' on':'')))).join(''));
+}
+// ===== Detailed building cards =====
+const LIKES={park:[3,12],plaza:[2,8],field:[3,8],cinema:[4,6],library:[4,6],shop:[3,5],market:[3,6],museum:[5,7],gardens:[4,12],mall:[4,6],waterfront:[8,8],bigpark:[8,10],work:[2,-20],power:[2,-10],waste:[2,-12],sewage:[2,-12],airport:[7,-15],arena:[3,-6],factory:[4,-20]};
+const EXTRA_INFO={home:['Holds 16, then 30 and 50 as it upgrades','Upgrades when full and the land value is high enough.'],town:['Holds 22 on one tile','A good middle step before apartments.'],apart:['Starts with 30 places','Put near transit and shops.'],mixed:['Homes plus a shop downstairs','Best on a busy street.'],
+ road:['Keeps buildings working','Every building needs a road beside it.'],avenue:['Upgrade over a road','Use where the heatmap turns red.'],hwy:['Cars travel faster','Good for long cross-town trips.'],doze:['Costs $10','Heritage buildings cannot be cleared.'],
+ shop:['Customers come from nearby homes','Too many shops split the trade.'],market:['Customers and visitors','Does well near attractions.'],farm:['Supplies factories','No qualifications needed.'],work:['Buys from farms, sells to shops','Keep away from homes and the river.'],factory:['Big employer, big polluter','Keep well away from homes.'],depot:['Gets local goods to shops','One or two is plenty.'],tower:['Jobs need secondary education','Build schools first.'],sky:['Half the jobs need a degree','Needs a university.'],
+ police:['Each serves 300 people','Vans drive out to crimes.'],fire:['Each serves 300 people','Road links decide how fast trucks arrive.'],school:['Each serves 250 people','Children here go further in work.'],hospital:['Serves 600 people','Sends ambulances.'],clinic:['Serves 150 people','Cheap early health care.'],
+ power:['Powers 30 buildings; emits','Swap for solar and wind over time.'],solar:['Powers 12, no emissions','Pair with batteries.'],wind:['Powers 8, no emissions','Cheap to run.'],substation:['Cuts line losses within 12 tiles','Use when homes are far from power.'],battery:['Backs up 10% in blackouts and heatwaves','Up to four help.'],treatment:['Cleans the river; water for 500','Build downstream of industry.'],recycle:['Waste service for 400','Cleaner than a waste depot.'],
+ bus:['40 seats a service','Two stops make a route.'],tram:['120 seats a service','For busier corridors.'],train:['400 seats a service','Links far districts.'],metrostn:['800 seats a service','For large cities.'],carpark:['150 spaces','Near offices and malls.'],port:['Must be beside the river','Helps warehousing and exports.']};
+const tone=(l,c)=>l.length?`<div class="chips ${c}">${l.map(t=>`<span>${t}</span>`).join('')}</div>`:'';
+function details(k){
+ const [label,cost,need]=TOOLS[k],n=SIZE[k]||1,jobs=SLOTS[k]||JOBS[k]||PUBLIC[k],icon=label.split(' ')[0],name=label.slice(label.indexOf(' ')+1);
+ const cat=(CATS.find(c=>c[2].includes(k))||['','Tool'])[1],[fact,hint]=EXTRA_INFO[k]||[PROJ[k]?PROJ[k][4]:ABOUT[k]||'',''];
+ const up=PROJ[k]?PROJ[k][3]:{police:20,fire:20,school:20,hospital:20,clinic:10,library:8,uni:40,cinema:5,field:4,wind:4,solar:8,water:12,sewage:12,waste:12,park:3,plaza:4,power:40,road:.5,avenue:1,hwy:2,substation:4,battery:6,recycle:15,treatment:25,bus:5,tram:9,train:30,metrostn:45}[k];
+ const good=[],bad=[];
+ if(LIKES[k]){const[r,v]=LIKES[k];(v>0?good:bad).push(`${v>0?'+':''}${v} happiness within ${r} tiles`)}
+ if(SRC[k]){if(SRC[k][0])bad.push(`Air pollution, ${SRC[k][1]} tiles`);if(SRC[k][2]>2)bad.push('Noisy')}
+ if(GREEN[k])good.push('Cleans and cools the air');
+ (window.lack||[]).forEach(q=>q.kinds&&q.kinds[k]&&good.push(`${q.name}: ${q.kinds[k]} people`));
+ const stat=(t,v)=>`<div class="card"><b>${v}</b><span>${t}</span></div>`;
+ tip.innerHTML=`<div class="head"><i>${icon}</i><div><h3>${name}</h3><small>${cat}</small></div><b class="price">${cost?'$'+cost.toLocaleString():'Free'}</b></div><p>${PROJ[k]?PROJ[k][4]:ABOUT[k]||''}</p><div class="grid">${stat('Size',n+'×'+n)}${up?stat('Running cost','$'+up+'/day'):''}${jobs?stat('Jobs','up to '+jobs):''}${stat('You have',k=='move'||k=='doze'?'–':countOf(k))}${IND[k]?stat('Industry',IND[k][0]):''}${need?stat('Unlocks at',PROJ[k]?STAGES[PROJ[k][2]][0]:need+' people'):''}</div>${fact&&!PROJ[k]?`<div class="fact">${fact}</div>`:''}${tone(good,'good')}${tone(bad,'bad')}${hint?`<small class="hint">💡 ${hint}</small>`:''}<button class="go">Close</button>`;
+ tip.querySelector&&tip.querySelector('button')&&(tip.querySelector('button').onclick=()=>tip.style.display='none');tip.style.display='block';
+}
+// ===== Stage 8: education and healthcare =====
+let medi={schools:[],health:1,public:70,grad:100};
+const FUND=[.8,1,1.15],COST=[.75,1,1.35];
+// quality = enough places, enough staff, enough funding
+function facility(kinds,users,level){
+ let places=0,staff=0,posts=0;
+ (stats.all||[]).forEach(a=>{const cap=kinds[a.c.t];if(!cap||!a.road||a.c.build)return;const key=a.x+','+a.z,want=Math.min(PUBLIC[a.c.t]||8,Math.max(2,Math.ceil((stats.pop||0)/60))),have=folk.reduce((n,h)=>n+h.m.filter(p=>p.j==key).length,0);
+  places+=cap*(.5+.5*Math.min(1,have/want));staff+=have;posts+=want});
+ const q=users?Math.min(1,places/users)*FUND[level]:1;return{users,places:Math.round(places),staff,posts,q:Math.min(1,q)};
+}
+function learnAndHeal(){
+ const all=folk.flatMap(h=>h.m),age=(a,b)=>all.filter(p=>p.a>=a&&p.a<b).length,ef=eco.ef??1,hf=eco.hf??1,sec=has('high')?{high:400}:{school:250};
+ medi.schools=[['Primary',facility({school:250},age(5,12),ef)],['Secondary',facility(sec,age(12,18),ef)],['Vocational',facility({tafe:300},Math.round(age(18,23)*.4),ef)],['University',facility({uni:600,campus:800},Math.round(age(18,23)*.6),ef)]];
+ const need=all.length+age(67,200);
+ const h=facility({clinic:150,hospital:600,medical:1500,ed:300},need,hf);medi.health=h.q;medi.doctors=h;
+ medi.public=Math.round(Math.max(0,Math.min(100,30+h.q*50+env.green*.2-env.air*.4-env.water*.3+(countOf('ed')?5:0))));
+ const deg=all.filter(p=>p.e==2&&p.a>=22&&p.a<67);medi.grad=deg.length?Math.round(100*deg.filter(p=>p.j).length/deg.length):100;
+}
+const quality=i=>medi.schools[i]?medi.schools[i][1].q:0;
+function study(p,a){
+ if(p.a==18)p.e=(a.cover('school')||a.cover('high')||a.cover('uni'))&&Math.random()<.5+.5*quality(1)?1:0;
+ if(p.a==20&&!p.tr&&p.e<2&&has('tafe')&&Math.random()<quality(2)*.5){p.tr=1;p.j=''}
+ if(p.a==22&&p.e==1&&(a.cover('uni')&&Math.random()<.5*quality(3)+.1||working('campus')&&Math.random()<.7)){p.e=2;p.j=''}
+}
+const wellbeing=(p,a)=>Math.max(5,Math.min(100,Math.round(p.hp*.7+.3*(35+medi.public*.45+(a.cover('hospital')||a.cover('clinic')||working('medical')?15:0)+(a.cover('park')?8:0)-Math.max(0,p.a-60)-(eco.epi?(eco.epi.limit?8:15):0)-(eco.ev=='heatwave'&&p.a>=67?12:0)))));
+function epidemic(){
+ if(eco.epi){eco.epi.days-=eco.epi.vax?2:1;if(eco.epi.days<=0){eco.epi=null;say('✅ The outbreak has passed.')}return}
+ if(day<90||stats.pop<200)return;
+ if(Math.random()<.0015*DIFF[eco.diff].risk*(1.6-medi.public/100)){eco.epi={days:Math.round(40-medi.health*20),vax:0,limit:0};say('🦠 An illness is spreading. See 📊 Health.')}
+}
+const jab=()=>2000+stats.pop*3|0;
+function eduPage(box,row,btn,meter){
+ return box('Schools and study',medi.schools.map(([n,f])=>meter(n,f.q*100,f.users?Math.round(f.q*100)+'% quality':'No students',f.q>=.7)+`<small>${f.users} students · ${f.places} places · ${f.staff} of ${f.posts} staff</small>`).join(''))
+ +box('Funding',`<div class="seg">${['Lean','Standard','Generous'].map((t,i)=>btn(t,()=>eco.ef=i,(eco.ef??1)==i?'on':'')).join('')}</div>`)
+ +box('Outcomes',meter('Graduates in work',medi.grad,medi.grad+'%',medi.grad>=80)+row('Trade qualified','Skilled factory work, higher pay',`<b>${folk.flatMap(h=>h.m).filter(p=>p.tr).length}</b>`)+row('Research centres','Each lifts business output 4%, up to two',`<b>${countOf('research')}</b>`));
+}
+function healthPage(box,row,btn,meter){
+ const f=medi.doctors||{users:0,places:0,staff:0,posts:0},e=eco.epi;
+ return (e?box('🦠 Outbreak',`<small>About ${e.days} days left. It hurts health and shop trade.</small>`+btn(e.vax?'Vaccination under way':`Vaccination drive · $${jab()}`,()=>{money-=jab();e.vax=1},'wide on',e.vax||money<jab())+btn(e.limit?'Lift gathering limits':'Limit gatherings',()=>e.limit=!e.limit,'wide')):'')
+ +box('Care',meter('Public health',medi.public,medi.public+'%',medi.public>=60)+meter('Capacity',medi.health*100,Math.round(medi.health*100)+'%',medi.health>=.7)+row('Patients to places','',`<b>${f.users} / ${f.places}</b>`)+row('Medical staff','Vacancies cut capacity',`<b>${f.staff} / ${f.posts}</b>`))
+ +box('Funding',`<div class="seg">${['Lean','Standard','Generous'].map((t,i)=>btn(t,()=>eco.hf=i,(eco.hf??1)==i?'on':'')).join('')}</div>`);
+}
+// ===== Stage 9: disasters driven by city conditions =====
+const HAZ={bushfire:['🔥','Bushfire','Dry summers and drought. Firebreaks and fire stations help.'],flood:['🌊','Flood','Climate and little green space. Levees and parks help.'],storm:['⛈','Severe storm','Worse as the climate warms. Storm drains help.'],drought:['🏜','Drought','Warm, dry seasons. A reservoir helps.'],heat:['🥵','Heatwave','Summer heat and dense streets. Parks help.'],industry:['🏭','Industrial accident','Factories in poor repair, far from fire cover.'],housing:['🏘','Housing shortage','Too few empty homes. Build more.'],recession:['📉','Recession','High debt and unemployment make it likelier.']};
+const DEFENCE={breaks:['Firebreaks',8000],drain:['Storm drains',7000],levee:['Flood levees',6000],dam:['Water reservoir',10000]};
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function risks(){
+ const s=season(),warm=climate(),ind=Object.entries(map).filter(([k,c])=>c.t=='work'||c.t=='factory'),worn=ind.filter(q=>cond(q[1])<50).length;
+ return{bushfire:clamp01((s==1?.45:s==0?.15:.05)+(eco.ev=='drought'?.3:0)+warm*.3-(eco.breaks?.3:0)-countOf('fire')*.03),
+  flood:clamp01((s>=2?.3:.15)+warm*.4+(env.green<50?.15:0)-(eco.levee?.4:0)),
+  storm:clamp01(.2+warm*.5-(eco.drain?.1:0)),
+  drought:clamp01((s<2?.2:.03)+warm*.5-(eco.dam?.35:0)),
+  heat:clamp01(s==1?.3+env.heat*.008+warm*.4:0),
+  industry:clamp01(ind.length*.02+worn*.08-countOf('fire')*.02),
+  housing:clamp01(stats.pop>200&&(eco.vac??20)<8?.7:0),
+  recession:clamp01(.1+((market.sum?.unemp??0)>12?.2:0)+(eco.debt>10000||money<0?.2:0))};
+}
+const chronicle=t=>{eco.hist=eco.hist||[];eco.hist.unshift(`Day ${day}: ${t}`);eco.hist.length=Math.min(eco.hist.length,12)};
+function strike(k){
+ const ready=has('sem')?.6:1,builds=Object.entries(map).filter(([q,c])=>c.t!='road'&&c.t!='part'&&!c.build),some=l=>l[rnd(l.length)];
+ const clean=amount=>{const cost=Math.round(Math.min(Math.max(0,money*.25),amount*ready*(eco.insure?.4:1)));money-=cost;return cost};
+ const ignite=l=>{if(!l.length)return 0;const[q]=some(l),c=map[q];if(c.f||c.her&&Math.random()<.5)return 0;c.f=1;draw(...xz(q));return 1};
+ const damage=(l,n,hit)=>{for(let i=0;i<n&&l.length;i++){const[q,c]=some(l);c.cond=Math.max(5,cond(c)-hit*ready);draw(...xz(q))}};
+ const spell=(ev,days)=>{eco.ev=ev;eco.left=days};
+ let text;
+ if(k=='bushfire'){const at=builds.map(([q])=>xz(q)),mx=at.reduce((n,q)=>n+q[0],0)/at.length,mz=at.reduce((n,q)=>n+q[1],0)/at.length,far=([q])=>Math.hypot(xz(q)[0]-mx,xz(q)[1]-mz);const edge=[...builds].sort((a,b)=>far(b)-far(a)).slice(0,Math.ceil(builds.length*.15));let n=0;for(let i=0;i<(has('sem')?2:3);i++)n+=ignite(edge);if(!n)return;text=`Bushfire reached ${n} building${n>1?'s':''} on the edge of town.`}
+ else if(k=='flood'){const low=builds.filter(([q])=>{const[x,z]=xz(q);return Math.abs(x-river(z))<=3&&!H(x,z)});if(!low.length)return;damage(low,Math.ceil((eco.levee?2:6)*ready),eco.levee?15:40);text=`Flooding damaged riverside buildings. Cleanup $${clean(stats.pop*2)}.`}
+ else if(k=='storm'){damage(builds,Math.ceil(builds.length*(eco.drain?.04:.1)),25);const cost=clean(stats.pop*3);if(Math.random()<.5&&!eco.ev)spell('blackout',5);text=`A severe storm hit. Cleanup $${cost}.`}
+ else if(k=='drought'){if(eco.ev)return;spell('drought',30);text='Drought. Water supply and farms are down.'}
+ else if(k=='heat'){if(eco.ev)return;spell('heatwave',12);text='Heatwave. Power supply is down and older residents are at risk.'}
+ else if(k=='industry'){if(!ignite(builds.filter(q=>q[1].t=='work'||q[1].t=='factory')))return;eco.co2=Math.min(100,(eco.co2||0)+3);text='An industrial accident has started a fire.'}
+ else if(k=='housing'){eco.ri=Math.min(1.35,(eco.ri||1)+.1);text='Housing shortage: rents have jumped.'}
+ else{if(eco.ev)return;spell('recession',25);text='A recession has begun.'}
+ chronicle(text);say(`${HAZ[k][0]} ${text}`);beep(220);
+}
+function disasters(){
+ if(day<90||stats.pop<300||day-(eco.lastHit||0)<40)return;
+ const R_=risks();for(const k in R_)if(Math.random()<R_[k]*.005*DIFF[eco.diff].risk){strike(k);eco.lastHit=day;return}
+}
+function riskPage(box,row,btn,meter){
+ const R_=risks(),now={drought:'Drought under way',heatwave:'Heatwave under way',recession:'Recession under way',blackout:'Blackout'}[eco.ev];
+ return (now?box(now,`<small>About ${eco.left} days left.</small>`+(eco.ev=='drought'?btn(eco.restrict?'Lift water restrictions':'Introduce water restrictions',()=>eco.restrict=!eco.restrict,'wide'):'')):'')
+ +box('Current risk',Object.entries(HAZ).map(([k,[i,n,why]])=>meter(`${i} ${n}`,R_[k]*100,R_[k]>.55?'High':R_[k]>.25?'Medium':'Low',R_[k]<=.25)+`<small>${why}</small>`).join(''))
+ +box('Defences',Object.entries(DEFENCE).map(([k,[n,c]])=>row(n,eco[k]?'Built':'$'+c.toLocaleString(),btn(eco[k]?'✓':'Build',()=>{money-=c;eco[k]=true},eco[k]?'':'on',eco[k]||money<c))).join('')+row('Disaster insurance',`$${Math.ceil(stats.pop*.03)} a day, cuts cleanup by 60%`,btn('<u></u>',()=>eco.insure=!eco.insure,'sw'+(eco.insure?' on':''))))
+ +box('History',`<small>${(eco.hist||[]).join('<br>')||'No disasters yet'}</small>`);
+}
+// ===== Background music, made in the browser =====
+const tune={on:true,vol:2,step:0};try{Object.assign(tune,JSON.parse(localStorage.getItem('riverside_music')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('riverside_music',JSON.stringify({on:tune.on,vol:tune.vol,gfx:tune.gfx}))}catch(e){}};
+function voice(freq,at,len,gain,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(gain,at+len*.35);g.gain.linearRampToValueAtTime(0,at+len);o.connect(g);g.connect(ac.destination);o.start(at);o.stop(at+len+.1)}
+const CHORDS=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],NOTES=[523.3,587.3,659.3,784,880];
+function music(){
+ if(!ac||ac.state!='running'||!tune.on||muted)return;
+ const t=ac.currentTime+.05,v=[0,.012,.024,.042][tune.vol],night=phase()==0?.5:1;
+ CHORDS[tune.step++%4].forEach(f=>{voice(f*night,t,4.6,v,'sine');voice(f*night/2,t,4.6,v*.6,'triangle')});
+ for(let i=0;i<3;i++)if(Math.random()<.6)voice(NOTES[Math.random()*5|0]*night,t+.6+i*1.2,1.1,v*.8,'triangle');
+}
+setInterval(music,4000);
+addEventListener('pointerdown',()=>{try{const first=!ac;ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();if(first)setTimeout(music,200)}catch(e){}});
+// ===== Stage 10: historical eras (optional) =====
+// name, years, residents needed to move on, what changes
+const ERAS=[['1800s settlement',1800,1899,200,'Dirt roads, carts, no electricity'],['Railway age',1900,1949,600,'Electricity, rail, trams, factories'],['Suburbs',1950,1979,1200,'Cars, buses, highways, airport'],['Commercial boom',1980,1999,1800,'Office towers, research, recycling'],['Modern city',2000,2029,2500,'Solar, wind, metro, campuses'],['Smart city',2030,2050,3200,'Batteries and tech precincts'],['The future',2051,2100,0,'Everything available']];
+const ERA_OF={};[['power','train','tram','factory','depot','sewage','hospital','high','uni','museum','blvd','waste','round','apart','hotel','mixed','gardens','waterfront','bigpark'],['bus','cinema','field','arena','mall','hwy','airport','carpark','tafe','substation','avenue'],['tower','conv','research','recycle','dorm','sem'],['solar','wind','treatment','medical','campus','metro','metrostn','ed','sky'],['battery','tech']].forEach((l,i)=>l.forEach(k=>ERA_OF[k]=i+1));
+const eraNow=()=>eco&&eco.era!=null?eco.era:undefined;
+const avail=k=>eraNow()===undefined||(ERA_OF[k]||0)<=eco.era;
+const yearNow=()=>{const e=ERAS[eco.era],from=eco.era?ERAS[eco.era-1][3]:0;return Math.round(e[1]+(e[2]-e[1])*(e[3]?Math.max(0,Math.min(1,((stats.pop||0)-from)/(e[3]-from))):0))};
+function dressCars(){
+ const e=eraNow();cars.forEach((c,i)=>{const g=c.g;g.clear();g.scale.setScalar(.8);
+  const wheels=()=>[-.08,.08].forEach(a=>[-.09,.09].forEach(b=>part(g,BOX,'#111111',a,.08,b,.03,.07,.07)));
+  if(e===0){part(g,BOX,'#8b6a44',0,.12,-.08,.15,.07,.18);part(g,BOX,'#6b4a2f',0,.15,.1,.07,.1,.16);part(g,BOX,'#6b4a2f',0,.23,.18,.05,.08,.06)}
+  else{const col=e===1?['#1c1c1c','#2f3b2f','#4a2a22'][i%3]:e===2?['#3fb6d3','#e8a32c','#c2412f','#a8d08d'][i%4]:['#c2412f','#2b5fa8','#eeeeee','#222a30','#d99a21'][i%5];part(g,BOX,col,0,.11,0,.14,.08,.28);part(g,BOX,e===1?col:glass,0,.19,-.03,.12,.09,.13)}
+  wheels();if(e!==0)[-.045,.045].forEach(a=>part(g,BOX,lampM,a,.11,.142,.03,.025,.006));if(!(e<2)&&i%9==2)part(g,BOX,'#eeeeee',0,.2,-.07,.13,.11,.12);if(!(e<2)&&i%13==5)g.scale.z=1.36});
+}
+function advanceEra(){
+ const e=ERAS[eco.era];if(!e[3]||stats.pop<e[3])return;if(eco.era===0)Object.values(map).forEach(c=>{if(c.t!='road'&&c.t!='part')c.np=1});eco.era++;eco.style=eco.era<2?0:eco.era<4?1:2;
+ Object.keys(map).forEach(k=>draw(...xz(k)));dressCars();calc();bar();save();beep(990);say(`📜 Welcome to the ${ERAS[eco.era][0]}, ${ERAS[eco.era][1]}.`);
+}
+function eraPage(box,row,btn,meter){
+ const e=ERAS[eco.era],next=ERAS[eco.era+1];
+ return box(`${yearNow()} · ${e[0]}`,`<small>${e[4]}</small>`+(next?meter('Residents',stats.pop/e[3]*100,`${stats.pop} of ${e[3]}`,true)+btn(`Enter the ${next[0]}`,advanceEra,'wide on',stats.pop<e[3])+`<small>Brings: ${next[4]}. There's no time limit.</small>`:'<small>You have reached the final era.</small>'))
+ +box('Timeline',ERAS.map((q,i)=>row(q[0],`${q[1]}–${q[2]}`,`<b>${i<eco.era?'✓':i==eco.era?'Now':'🔒'}</b>`)).join(''))
+ +box('Old town','<small>Buildings keep the style of the era you built them in. Tap an older one to protect it as heritage.</small>');
+}
+// ===== Stage 11: the region around the city =====
+const SITE={suburb:['🏘','Suburb',9000,600,'Shoppers and taxpayers who visit your city'],town:['🏙','Satellite town',15000,1200,'A bigger tax base of its own'],farms:['🌾','Farming region',7000,200,'Cheaper raw materials for your factories'],works:['🏭','Industrial region',12000,500,'Export income without smog in town'],resort:['🏖','Resort coast',14000,300,'Brings visitors to your city']};
+const LINK=[['No link',0,.3],['Country road',5000,.6],['Highway',15000,.85],['Railway',30000,1]];
+const WIDE={grid:['Regional power grid',25000,120,'Power supply +20%'],pipe:['Water pipeline',20000,90,'Water for 1,500 more people']};
+const region=()=>eco.region=eco.region||{sites:Array(8).fill(null)};
+const sites=()=>(eco&&eco.region?eco.region.sites:[]).filter(q=>q);
+const reach=t=>sites().filter(q=>q.t==t).reduce((n,q)=>n+q.l*LINK[q.c][2],0);
+const regionPop=()=>sites().reduce((n,q)=>n+Math.round(q.pop),0);
+function regionDay(){sites().forEach(q=>{const cap=SITE[q.t][3]*q.l;q.pop=Math.max(0,Math.min(cap,q.pop+(cap*LINK[q.c][2]-q.pop)*.01+.2))})}
+const regionIncome=()=>sites().reduce((n,q)=>n+q.pop*(q.t=='works'?.5:q.t=='town'?.3:.2)*LINK[q.c][2],0);
+const regionCost=()=>sites().reduce((n,q)=>n+40*q.l+[0,10,30,60][q.c],0)+Object.keys(WIDE).reduce((n,k)=>n+(eco.region&&eco.region[k]?WIDE[k][2]:0),0);
+let plot=-1;
+function regionPage(box,row,btn,meter){
+ const R_=region();
+ if(stats.pop<500&&!sites().length)return box('The region','<small>Reach 500 residents to start settling the land around your city.</small>');
+ const pay=(c,fn)=>()=>{if(money<c)return;money-=c;fn()};
+ const cell=i=>{const q=R_.sites[i];return `<button class="tile${plot==i?' on':''}" data-m="s${i}"><i>${q?SITE[q.t][0]:'＋'}</i><b>${q?SITE[q.t][1]:'Empty land'}</b><small>${q?['⚠ no link','🛣 road','🛣 highway','🚆 rail'][q.c]:''}</small></button>`};
+ const grid=`<div class="tiles">${[0,1,2,3].map(cell).join('')}<div class="tile card"><i>🏛</i><b>Your city</b><small>${stats.pop}</small></div>${[4,5,6,7].map(cell).join('')}</div>`;
+ let panel='';
+ if(plot>=0){const q=R_.sites[plot];
+  if(!q)panel=box('Settle this land',Object.entries(SITE).map(([k,[i,n,c,p,why]])=>row(`${i} ${n}`,why,btn('$'+c.toLocaleString(),pay(c,()=>R_.sites[plot]={t:k,l:1,c:0,pop:20}),'on',money<c))).join(''));
+  else{const[i,n,c]=SITE[q.t],next=LINK[q.c+1],up=c*q.l,station=has('train');
+   panel=box(`${i} ${n} · level ${q.l}`,row('Residents','',`<b>${Math.round(q.pop)}</b>`)+meter('Connection',LINK[q.c][2]*100,LINK[q.c][0],q.c>=2)
+   +(next?row('Upgrade link',q.c==2&&!station?'Rail needs a train station in your city':next[0],btn('$'+next[1].toLocaleString(),pay(next[1],()=>q.c++),'on',money<next[1]||q.c==2&&!station)):'')
+   +(q.l<3?row('Grow',`Level ${q.l+1}`,btn('$'+up.toLocaleString(),pay(up,()=>q.l++),'on',money<up)):''))}}
+ return box('Totals',row('People in the region','',`<b>${regionPop().toLocaleString()}</b>`)+row('Income a day','',`<b>$${Math.round(regionIncome())}</b>`)+row('Running costs a day','',`<b>$${Math.round(regionCost())}</b>`))+grid+panel
+ +box('Regional works',Object.entries(WIDE).map(([k,[n,c,up,why]])=>row(n,`${why} · $${up} a day`,btn(R_[k]?'✓':'$'+c.toLocaleString(),pay(c,()=>R_[k]=true),R_[k]?'':'on',R_[k]||money<c))).join(''))
+ +box('More land',row('Buy land early',margin()?'Opens a wider ring around the city':'All land is open',btn(margin()?'$10,000':'✓',pay(10000,()=>{eco.land=(eco.land||0)+3;bought=eco.land;terrain();gt.needsUpdate=true}),'on',!margin()||money<10000)));
+}
+// ===== Stage 12: long-term goals, achievements and great works =====
+// name, total cost, running cost a day, benefit
+const MEGA={hsr:['🚄 High-speed rail',150000,300,'500 visitors a day, regional income up 15%'],harbour:['🚢 Great harbour',120000,200,'$600 trade income a day'],greenbelt:['🌳 Green belt',80000,90,'40% less air pollution, happier residents'],corridor:['💡 Innovation corridor',200000,350,'Businesses 15% more productive'],games:['🏅 International games',250000,250,'1,500 visitors a day and civic pride']};
+const PHASE=[['Planning',.15,20],['Foundations',.35,30],['Completion',.5,30]];
+const mega=()=>eco.mega=eco.mega||{};
+const done=k=>!!(eco&&eco.mega&&eco.mega[k]&&eco.mega[k].phase>=3);
+const MILES=[5000,8000,12000,18000,25000,40000];
+const everyone=()=>(stats.pop||0)+regionPop();
+const residents=()=>folk.flatMap(h=>h.m);
+const biz=()=>market.sum||{};
+// id: name, what to do, reward, test, progress 0-1
+const ACH=[];const goal=(id,icon,name,text,cash,value,target,low)=>ACH.push({id,icon,name,text,cash,value,target,low});
+goal('pop1','👥','First thousand','1,000 residents',2000,()=>stats.pop,1000);
+goal('pop3','🏙','Big city','3,000 residents',8000,()=>stats.pop,3000);
+goal('born','👶','New generation','500 children born here',5000,()=>flow.born,500);
+goal('age','⏳','Long history','The city is 1,000 days old',5000,()=>day,1000);
+goal('biz','🏪','Enterprise','40 businesses trading',5000,()=>biz().n||0,40);
+goal('jobs','💼','Full employment','Unemployment 3% or less with 1,000 residents',6000,()=>stats.pop>=1000&&(biz().unemp??99)<=3?1:0,1);
+goal('rich','💰','Strong treasury','$250,000 in the bank',0,()=>money,250000);
+goal('trade','📈','Economic engine','$25,000 business revenue a day',10000,()=>biz().rev||0,25000);
+goal('tour','🧳','Destination','Four visitor attractions',6000,()=>countOf('museum','gardens','arena','hotel','conv','waterfront'),4);
+goal('fame','✨','World stage','Finish the International games',20000,()=>done('games')?1:0,1);
+goal('air','🌿','Clean skies','Air pollution under 10% with 1,000 residents',8000,()=>stats.pop>=1000&&env.air<10?1:0,1);
+goal('sun','☀️','Renewable city','Ten solar or wind sites and no power plants',10000,()=>countOf('power')?0:countOf('solar','wind'),10);
+goal('edu','🎓','Learned city','500 residents with degrees',8000,()=>residents().filter(p=>p.e==2).length,500);
+goal('well','🩺','Healthy city','Public health of 80%',6000,()=>stats.pop>=500?medi.public:0,80);
+goal('old','🏛','Living heritage','Protect five buildings',4000,()=>Object.values(map).filter(c=>c.her).length,5);
+goal('reg','🗺','Regional capital','Settle all eight regional plots',20000,()=>sites().length,8);
+goal('works','🏗','Nation builder','Finish three great works',30000,()=>Object.keys(MEGA).filter(done).length,3);
+goal('love','❤️','Beloved city','80% happiness with 1,000 residents',15000,()=>stats.pop>=1000?stats.happy:0,80);
+function progress(){
+ const won=eco.ach=eco.ach||{},R_=eco.records=eco.records||{pop:0,income:0,bank:0,mile:0};
+ if(day%5==0)ACH.forEach(g=>{if(!won[g.id]&&g.value()>=g.target){won[g.id]=day;money+=g.cash;beep(990);say(`🏆 ${g.name}${g.cash?': $'+g.cash.toLocaleString()+' reward':''}.`)}});
+ R_.pop=Math.max(R_.pop,everyone());R_.income=Math.max(R_.income,stats.income||0);R_.bank=Math.max(R_.bank,Math.round(money));
+ if(R_.mile<MILES.length&&everyone()>=MILES[R_.mile]){const cash=5000*(R_.mile+1);money+=cash;say(`🎉 ${MILES[R_.mile].toLocaleString()} people across city and region: $${cash.toLocaleString()} grant.`);R_.mile++}
+ for(const k in mega()){const m=mega()[k];if(m.left>0&&!--m.left){m.phase++;say(m.phase>=3?`${MEGA[k][0]} is open!`:`${MEGA[k][0]}: ${PHASE[m.phase-1][0].toLowerCase()} finished. Fund the next phase.`);beep(880)}}
+}
+const megaCost=()=>Object.keys(MEGA).filter(done).reduce((n,k)=>n+MEGA[k][2],0);
+const megaVisitors=()=>(done('hsr')?500:0)+(done('games')?1500:0);
+function goalsPage(box,row,btn,meter){
+ const won=eco.ach||{},R_=eco.records||{pop:0,income:0,bank:0,mile:0},next=MILES[R_.mile],ready=eco.stage>=2;
+ const works=Object.entries(MEGA).map(([k,[n,cost,up,why]])=>{const m=mega()[k]||{phase:0,left:0},p=PHASE[m.phase],price=p?Math.round(cost*p[1]):0;
+  return row(n,`${why}. $${up} a day once open.<br>${done(k)?'Open':m.left?`${p[0]} under way: ${m.left} days`:ready?`Next: ${p[0].toLowerCase()} (${m.phase+1} of 3)`:'Reach Town status to plan'}`,btn(done(k)?'✓':m.left?'…':'$'+price.toLocaleString(),()=>{money-=price;mega()[k]={phase:m.phase,left:p[2]}},done(k)||m.left?'':'on',done(k)||m.left||!ready||money<price))}).join('');
+ return box('Next milestone',next?meter(`${next.toLocaleString()} people, city and region`,everyone()/next*100,`${everyone().toLocaleString()}`,true):'<small>Every population milestone reached. The city carries on.</small>')
+ +box('Great works (optional)',works)
+ +box(`Achievements · ${Object.keys(won).length} of ${ACH.length}`,ACH.map(g=>won[g.id]?row(`${g.icon} ${g.name}`,`${g.text} · day ${won[g.id]}`,'<b>✓</b>'):meter(`${g.icon} ${g.name}`,g.value()/g.target*100,g.cash?'$'+g.cash.toLocaleString():'',false)+`<small>${g.text}</small>`).join(''))
+ +box('City records',row('Most people','',`<b>${R_.pop.toLocaleString()}</b>`)+row('Best daily surplus','',`<b>$${R_.income.toLocaleString()}</b>`)+row('Highest balance','',`<b>$${R_.bank.toLocaleString()}</b>`)+row('Born here','',`<b>${flow.born.toLocaleString()}</b>`)+row('City age','',`<b>${day} days</b>`));
+}
+// ===== Stage 13: news, history and advisors =====
+const OPENS={uni:'university',hospital:'hospital',arena:'stadium',airport:'airport',train:'railway station',mall:'shopping mall',conv:'expo centre',campus:'research campus',port:'port',museum:'museum',school:'school',high:'high school',metro:'metro hub',medical:'medical city'};
+function report(icon,text,major){
+ const line={d:day,i:icon,t:text};eco.news=[line,...(eco.news||[])].slice(0,30);eco.unread=(eco.unread||0)+1;
+ if(major)eco.chron=[line,...(eco.chron||[])].slice(0,200);
+}
+const dearShare=()=>{const r=folk.filter(h=>!h.o&&map[h.h]);if(!r.length||!stats.all)return 0;const at=new Map(stats.all.map(a=>[a.x+','+a.z,a]));return Math.round(100*r.filter(h=>{const a=at.get(h.h);return a&&value(a)/2400*(eco.ri||1)>income(h)*.45}).length/r.length)};
+function newsDay(){
+ if(day%5)return;
+ const counts={};Object.values(map).forEach(c=>{if(OPENS[c.t]&&!c.build)counts[c.t]=(counts[c.t]||0)+1});
+ const now={counts,pop:Math.floor(stats.pop/250),unemp:market.sum?.unemp??0,dear:dearShare(),jams:net.jammed,pol:pol().log[0]||'',haz:(eco.hist||[])[0]||'',ach:Object.keys(eco.ach||{}),biz:Object.values(market.biz).filter(b=>!b.shut).map(b=>b.k),closed:market.closed};
+ const was=eco.seen;
+ // the first look at an existing city only records where it stands
+ if(!was){eco.seen={...now,best:now.pop,jamRecord:now.jams};report('🗞',`The Riverside Times begins reporting. ${stats.pop.toLocaleString()} residents.`,true);return}
+ let best=was.best,jamRecord=was.jamRecord;
+ if(now.pop>best){best=now.pop;report('🎉',`Riverside passes ${(best*250).toLocaleString()} residents.`,true)}
+ for(const k in counts)if(counts[k]>(was.counts[k]||0))report('🏗',`A new ${OPENS[k]} opens its doors.`,!['school'].includes(k));
+ const fresh=now.biz.filter(k=>!was.biz.includes(k)).map(k=>market.biz[k]);
+ if(fresh.length)report('🏪',fresh.length>1?`${fresh.length} new businesses start trading, including ${fresh[0].name}.`:`${fresh[0].name} starts trading.`,false);
+ if(now.closed>was.closed)report('📉',`${now.closed-was.closed} business${now.closed-was.closed>1?'es have':' has'} closed.`,false);
+ if(now.unemp>=10&&was.unemp<10)report('💼',`Unemployment climbs to ${now.unemp}%.`,true);
+ if(now.unemp<4&&was.unemp>=10)report('💼',`Jobs recover: unemployment down to ${now.unemp}%.`,true);
+ if(now.dear>=30&&was.dear<30)report('🏘',`Housing squeeze: ${now.dear}% of renters are stretched.`,true);
+ if(now.jams>Math.max(8,jamRecord)){jamRecord=now.jams;report('🚗',`Record congestion: ${now.jams} road tiles jammed.`,true)}
+ if(now.pol&&now.pol!==was.pol)report('🗳',now.pol.replace(/^Day \d+: /,''),now.pol.includes('Election'));
+ if(now.haz&&now.haz!==was.haz)report('🚨',now.haz.replace(/^Day \d+: /,''),true);
+ now.ach.filter(id=>!was.ach.includes(id)).forEach(id=>{const g=ACH.find(g=>g.id==id);if(g)report('🏆',`Riverside earns "${g.name}".`,true)});
+ eco.seen={...now,best,jamRecord};
+}
+function advice(){
+ const lack=n=>(window.lack||[]).find(q=>q.name.includes(n)),short=n=>{const q=lack(n);return q&&best>=300&&q.have<q.P?q.more:0};
+ const out=[],add=(icon,who,page,tips,good)=>out.push({icon,who,page,tips:tips.filter(Boolean),good});
+ const u=market.sum?.unemp??0,vac=market.sum?.vacancies??0;
+ add('💰','Finance','Budget',[money<0&&`We are $${Math.round(-money).toLocaleString()} overdrawn. Trim funding or raise tax a point.`,stats.income<0&&`We lose $${-stats.income} a day. The biggest cost is ${market.ledger?[...market.ledger.out].sort((a,b)=>b[1]-a[1])[0][0].toLowerCase():'running costs'}.`,eco.debt>0&&money>eco.debt+5000&&'We can afford to repay the loan and save the interest.',money>100000&&!Object.keys(eco.mega||{}).length&&'The treasury is healthy. A great work or major project would pay back.'],`Surplus of $${stats.income} a day.`);
+ add('🚌','Transport','Traffic',[net.jammed>4&&`${net.jammed} road tiles are jammed. Open the heatmap and widen the red ones.`,net.short>30&&`Parking is ${net.short} spaces short. A car park near shops would help.`,stats.pop>600&&!net.share.transit&&'Nobody uses public transport. Two bus stops make a route.'],`Roads are flowing. ${net.share.transit}% travel by public transport.`);
+ const noRoad=(stats.all||[]).filter(a=>a.c.t!='road'&&a.c.t!='part'&&!a.road&&!a.c.build).length,worn=Object.values(map).filter(c=>c.t!='road'&&c.t!='part'&&cond(c)<40).length;
+ add('📐','Planning','Property',[noRoad&&`${noRoad} buildings have no road and do nothing.`,(eco.vac??20)<8&&'Homes are nearly full. Zone more before rents climb.',worn&&`${worn} buildings are run-down.`,(window.lack||[]).some(q=>q.name.includes('Parks')&&q.have<q.P&&best>=300)&&'Residents want more parkland.'],'Homes and buildings are in good order.');
+ add('🩺','Health','Health',[eco.epi&&'An outbreak is spreading. A vaccination drive shortens it.',short('Health')&&`Build ${short('Health')} more health facilities.`,medi.public<55&&`Public health is only ${medi.public}%. Check pollution and staffing.`],`Public health stands at ${medi.public}%.`);
+ add('🎓','Education','Education',[short('Schools')&&'We are short of school places.',medi.schools.some(([n,f])=>f.users&&f.q<.6&&n!='Vocational'&&n!='University')&&'School quality is poor. Fill staff vacancies or raise funding.',stats.pop>800&&!has('high')&&'A high school would lift results.'],'Schools are coping well.');
+ add('🌿','Environment','Environment',[env.air>30&&`Air pollution averages ${env.air}%. Move industry, add parks or switch to solar.`,env.water>30&&'The river is polluted. Build treatment downstream of industry.',(eco.co2||0)>40&&'Emissions are building up, which means more storms and floods.'],`Air pollution is low at ${env.air}%.`);
+ add('📈','Economic development','Economy',[u>10&&`Unemployment is ${u}%. Zone shops or industry.`,vac>60&&`${vac} jobs sit empty. Build homes to attract workers.`,u<=10&&market.sum&&market.sum.profit<0&&'Businesses are losing money overall. Too many compete for the same customers.'],`${market.sum?.n??0} businesses trading, ${u}% unemployment.`);
+ return out;
+}
+function newsPage(box,row){
+ eco.unread=0;const list=l=>l.map(q=>`<div class="line"><div><b>${q.i} ${q.t}</b><small>Day ${q.d}</small></div></div>`).join('');
+ return box('Latest news',list(eco.news||[])||'<small>Nothing to report yet.</small>')+box('City history',list(eco.chron||[])||'<small>Big moments are recorded here for good.</small>');
+}
+function advisorPage(box,row,btn){
+ return advice().map(a=>box(`${a.icon} ${a.who} ${a.tips.length?'⚠️':'✅'}`,(a.tips.length?a.tips.map(t=>`<p>${t}</p>`).join(''):`<small>${a.good}</small>`)+(a.tips.length?btn(`Open ${a.page}`,()=>{page=a.page;dash.scrollTop=0},'wide'):''))).join('');
+}
+// ===== Stage 14: visual detail =====
+const high=()=>tune.gfx!==0;
+function detail(g,t,x,z,v){
+ const c=map[x+','+z];if(!c||!high()||t=='road'||t=='part'||c.build)return;
+ const P=(col,a,y,b,w,h,d)=>part(g,BOX,col,a,y,b,w,h,d),k=(x*7+z*13+v)%6;
+ if(t=='home'&&!c.th&&(c.l||1)<2){
+  P('#cbbd98',-.06,.028,.36,.1,.008,.26);[-.44,.44].forEach(a=>P('#eeeeee',a,.06,0,.015,.07,.86));P('#3f7a38',.16,.07,.34,.14,.09,.1);
+  if(k<2){const col=['#c2412f','#2b5fa8'][k];P(col,.3,.09,.34,.13,.06,.22);P('#22384a',.3,.14,.33,.11,.05,.1)}
+  if(k==3&&!(eraNow()<4))P('#22384a',-.06,.5,.12,.3,.012,.16);
+ }else if(t=='home'){const h=(c.l||1)*.55;for(let y=.2;y<h;y+=.22)P('#eeeeee',0,y-.06,.33,.5,.025,.08);part(g,CYL,'#8b9095',.18,h+.17,-.1,.16,.2,.16);P('#3f7a38',-.36,.07,.36,.18,.09,.12)}
+ else if(['shop','market','mall'].includes(t)){for(let i=0;i<6;i++)P(i%2?'#eeeeee':['#c2412f','#1f7a5c','#2b5fa8'][k%3],-.25+i*.1,.25,.4,.1,.025,.14);P('#222a30',0,.38,.355,.34,.09,.02);P('#aab0b3',-.22,(t=='mall'?.47:.62+(v%3)*.2),-.12,.14,.08,.14)}
+ else if(t=='tower'||t=='sky'){const top=t=='sky'?3.15:2.25;P('#596066',0,.07,0,.86,.14,.86);part(g,CYL,'#8b9095',.18,top+.1,.12,.02,.4,.02);P('#c2412f',.18,top+.31,.12,.05,.05,.05);P('#aab0b3',-.12,top,-.08,.18,.1,.18)}
+ else if(['work','factory','depot'].includes(t)){for(let i=0;i<3;i++)part(g,CYL,'#aab0b3',-.3+i*.22,.5,.1,.09,.08,.09);P('#8a6a3f',.36,.08,.34,.14,.12,.14);P('#8a6a3f',.22,.06,.4,.1,.08,.1)}
+ else if(['school','high','hospital','medical','library','police','fire','uni','sem'].includes(t)){part(g,CYL,'#d5d8d6',-.42,.35,.4,.018,.7,.018);P(t=='fire'?'#c2412f':'#2b5fa8',-.35,.64,.4,.13,.08,.008);P('#cbbd98',0,.025,.38,.22,.008,.22);
+  if(t=='hospital'||t=='medical'){part(g,CYL,'#55595e',-.18,.52,-.1,.34,.02,.34);[-.05,.05].forEach(a=>P('#eeeeee',-.18+a,.535,-.1,.02,.006,.14));P('#eeeeee',-.18,.535,-.1,.08,.006,.02)}
+  if(t=='school'||t=='high'){P('#e8a32c',.36,.12,.38,.02,.2,.02);P('#c2412f',.28,.1,.38,.14,.02,.06)}}
+}
+const puffs=new THREE.Group();S.add(puffs);
+for(let i=0;i<7;i++){const q=new THREE.Mesh(FLAT,blob);q.rotation.x=-Math.PI/2;q.position.set(Math.random()*36-18,.78,Math.random()*36-18);q.scale.set(5+Math.random()*5,3+Math.random()*4,1);puffs.add(q)}
+function scenery(dt,h){
+ puffs.visible=high()&&h>.15;puffs.children.forEach(q=>{q.position.x+=dt*.5;if(q.position.x>20)q.position.x=-20});
+ const low=Math.max(0,Math.min(1,h*2.2));sun.color.setRGB(1,.62+.33*low,.38+.48*low);
+}
+function graphics(){
+ R.setPixelRatio(Math.min(devicePixelRatio,high()?1.8:1.2));
+ const q=high()?2048:1024;sun.shadow.mapSize.set(q,q);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+ size();if(map)Object.keys(map).forEach(k=>draw(...xz(k)));
+}
+// ===== Sloped roads: the lower tile ramps up to meet higher ground =====
+const SEG=new THREE.BoxGeometry(1,1,1,4,1,4);
+function ramp(g,x,z){
+ const up=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[a,b,type(x+a,z+b)=='road'?H(x+a,z+b)-H(x,z):0]).filter(q=>q[2]>0);
+ if(!up.length)return;
+ const lift=(px,pz)=>up.reduce((m,[a,b,rise])=>Math.max(m,rise*Math.max(0,Math.min(1,2*(px*a+pz*b)))),0);
+ g.children.forEach(o=>{if(!o.isMesh)return;o.updateMatrix();
+  const q=(o.geometry===BOX?SEG:o.geometry).clone().applyMatrix4(o.matrix),p=q.attributes.position;
+  // the underside stays on the ground, which makes a solid embankment
+  for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>.001)p.setY(i,y+lift(p.getX(i),p.getZ(i)))}
+  q.computeVertexNormals();o.geometry=q;o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1)});
+}
+// height of anything travelling from tile a to tile b
+const roadY=(a,b,t)=>{const p=H(...a),q=H(...b);return q>p?p+(q-p)*Math.min(1,2*t):p+(q-p)*Math.max(0,2*t-1)};
+// ----- People screen -----
+let pick=null,onlyHome='',from=0;
+function peoplePage(box,row,btn,meter){
+ if(pick){const{h,p}=pick;const w=p.j&&map[p.j];
+  return box(fullName(h,p),row('Life stage',`Age ${p.a} · ${EDU[p.e]} education`,`<b>${stageOf(p)}</b>`)+row('Work',w?(market.biz[p.j]?market.biz[p.j].name:TOOLS[w.t][0]):'None',`<b>$${p.a<18?0:p.a>=67?450:p.j?p.w||PAY[p.e]:280}/wk</b>`)+meter('Health',p.hp,p.hp+'%',p.hp>=60)+meter('Happiness',p.hy,p.hy+'%',p.hy>=55))
+  +box('Household · '+kind(h),h.m.map(o=>row(fullName(h,o),`${o.a} · ${stageOf(o)}`,btn('View',()=>pick={h,p:o}))).join('')+`<small>Weekly income $${income(h)}</small>`)
+  +btn('👤 Follow',()=>{follow({h,p});dash.style.display='none'},'wide')+btn('Back',()=>pick=null,'wide')}
+ const all=folk.flatMap(h=>h.m),n=all.length||1,share=(l,test)=>{const c=all.filter(test).length;return meter(l,c/n*100,c,true)};
+ const list=folk.filter(h=>!onlyHome||h.h==onlyHome),types={};folk.forEach(h=>types[kind(h)]=(types[kind(h)]||0)+1);
+ const groups=[0,0,0];folk.forEach(h=>{const v=income(h)/h.m.length;groups[v<350?0:v<700?1:2]++});
+ const households=box(onlyHome?'Households in this home':`Households (${folk.length})`,list.slice(from,from+8).map(h=>row(`${SUR[h.s]} · ${kind(h)}`,`${h.m.length} people · $${income(h)}/wk`,btn('View',()=>pick={h,p:h.m[0]}))).join('')+(list.length>8?btn('Show more',()=>from=(from+8)%list.length,'wide'):'')+(onlyHome?btn('Show all homes',()=>{onlyHome='';from=0},'wide'):''));
+ if(onlyHome)return households;
+ const past=(flow.hist||[])[0]||[0,0],age=Math.round(all.reduce((t,p)=>t+p.a,0)/n);
+ return box('Last 120 days',row('Births','',`<b>${flow.born-past[0]}</b>`)+row('Deaths','',`<b>${flow.died-past[1]}</b>`)+row('Average age','',`<b>${age}</b>`))+box('Population',share('Children (0–17)',p=>p.a<18)+share('Adults (18–66)',p=>p.a>=18&&p.a<67)+share('Retirees (67+)',p=>p.a>=67))
+ +box('Education (adults)',EDU.map((l,i)=>share(l,p=>p.a>=18&&p.e==i)).join(''))
+ +box('Household income',['Low','Middle','High'].map((l,i)=>meter(l,groups[i]/(folk.length||1)*100,groups[i],true)).join(''))
+ +box('This city so far',`<small>${flow.born} born · ${flow.died} died · ${flow.in} moved in · ${flow.out} moved out<br>${Object.entries(types).map(([k,v])=>`${v} ${k.toLowerCase()}`).join(' · ')}</small>`)+households;
+}
+function say(t){const i=$('info');i.innerHTML=t;i.style.top=$('top').getBoundingClientRect().bottom+6+'px';i.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>i.style.display='none',6000)}
+function inspect(x,z){
+ if(type(x,z)=='part')[x,z]=map[x+','+z].a.split(',').map(Number);
+ calc();const a=stats.all.find(a=>a.x==x&&a.z==z);if(!a)return $('info').style.display='none';
+ const t=a.c.t;let h=`<b>${TOOLS[t][0]}</b><br>`;
+ const jobs={shop:12,work:30,tower:80,market:20,farm:8,...JOBS}[t],cost={police:20,fire:20,school:20,hospital:20,clinic:10,library:8,uni:40,cinema:5,field:4,wind:4,solar:8,water:12,sewage:12,waste:12,bus:5,train:30,park:3,plaza:4,power:40,road:a.c.w?1:.5}[t];
+ const gives=[t=='home'&&`${a.c.p} residents, about $${Math.round(a.c.p*.8*eco.tr/10)} tax a day`,jobs&&`${jobs} jobs`,...window.lack.flatMap(q=>q.kinds[t]?[`serves ${q.kinds[t]} (${q.name})`]:[]),{power:'powers 30 buildings',solar:'powers 12',wind:'powers 8'}[t],t=='park'&&`park size ${a.c.big||1} tiles`,cost&&`costs $${cost} a day`].filter(Boolean);
+ if(t=='road')h+=`${Math.round(net.load[x+','+z]||0)} of ${Math.round(capOf(a.c))} trips<br>`;
+ if(a.c.build)return say(h+`🏗 Under construction: ${a.c.build} days left`);
+ if(gives.length)h+=`📈 ${gives.join(' · ')}<br>`;
+ if(t=='road')h+=(a.c.w?'Avenue':'Road')+(a.c.j?': jammed. Widen it or spread buildings out.':': flowing well.');
+ else if(a.c.f)h+='On fire! A fire station within 4 tiles will save it.';
+ else if(!a.road)h+='Needs a road beside it.';
+ else if(['home','shop','work','tower'].includes(t)&&!a.on)h+='No power. Build another power plant.';
+ else if(t=='home')h+=`🧑 ${WHO[a.who]}<br>${a.c.dead?'🏚 Abandoned: raise happiness to 55% to win it back<br>':''}`+a.why.map(([v,t])=>`${v>0?'👍':'👎'} ${t}<br>`).join('')+`🏡 Value $${value(a).toLocaleString()}<br>Level ${a.c.l||1} · ${a.c.p} residents · ${a.h}% happy<br>`+(stats.jobs/.6+40<=stats.pop?'Waiting for more jobs.':a.h<70?'Add parks, shops'+(best>=300?', police or a school':'')+' nearby; keep industry away.':a.c.l<3?'Doing well. It can upgrade when full.':'Fully grown.');
+ else h+='Working.';
+ say(h);
+ if(modeOf(t)){syncLines();const i=eco.lines.findIndex(l=>l.stops.includes(x+','+z));if(i>=0){const b=document.createElement('button');b.textContent=`On line ${i+1} · move to another`;b.onclick=()=>{const k=x+','+z,same=eco.lines.filter(l=>l.mode==modeOf(t)),cur=eco.lines[i],n=same.indexOf(cur)+1;cur.stops=cur.stops.filter(q=>q!=k);if(n<same.length)same[n].stops.push(k);else if(cur.stops.length)eco.lines.push({mode:cur.mode,stops:[k],freq:1});else same[0].stops.push(k);simulate();save();say('Stop moved. Check 📊 Traffic.')};$('info').appendChild(b)}}
+ const B=market.biz[x+','+z];if(B){$('info').insertAdjacentHTML&&$('info').insertAdjacentHTML('beforeend',`<br><b>${B.name}</b> · ${B.shut?'closed':B.n+' staff'}<br>`);const q=document.createElement('button');q.textContent='View business';q.onclick=()=>{shown=x+','+z;page='Economy';$('info').style.display='none';showDash()};$('info').appendChild(q)}
+ propertyInfo(x,z);
+ if(t=='home'&&a.c.p){const b=document.createElement('button');b.textContent='View residents';b.onclick=()=>{onlyHome=x+','+z;pick=null;from=0;page='People';$('info').style.display='none';showDash()};$('info').appendChild(b)}
+}
+
+function hud(){
+ const cell=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+ $('top').innerHTML=`<div class="row">${cell('$'+Math.round(money).toLocaleString(),(stats.income>=0?'+':'')+(stats.income||0)+' a day')}${cell(stats.pop,'people')}${cell(stats.jobs,'jobs')}${cell(stats.happy+'%','happy')}</div><div class="bar"><u style="width:${Math.min(100,stats.pop/(STAGES[eco.stage+1]||STAGES[4])[1]*100)}%"></u></div><small>${STAGES[eco.stage][0]} · ${eraNow()===undefined?'Day '+day:yearNow()} · ${['🌙 Night','🌅 Morning rush','☀️ Daytime','🌇 Evening rush'][phase()]} · ${stats.note}</small>`;
+ $('spd').style.top=$('top').getBoundingClientRect().bottom+8+'px';
+}
+function save(){if(playing)try{localStorage.setItem(KEY,JSON.stringify({v:17,map,money,day,best,eco,seed,folk,flow,biz:market.biz,hist:market.hist,opened:market.opened,closed:market.closed}))}catch(e){}}
+function load(){
+ try{const raw=localStorage.getItem(KEY),d=JSON.parse(raw);if(!d||!d.map)return null;
+  if(d.v!==17)try{localStorage.setItem(KEY+'_backup_v'+(d.v||1),raw)}catch(e){}
+  for(const k in d.map){const c=d.map[k];if(!c||(c.t!='part'&&c.t!='road'&&!TOOLS[c.t])||(c.t=='part'&&!d.map[c.a]))delete d.map[k]}
+  return d}catch(e){return null}
+}
+function start(d,diff=1,past=false){
+ Object.keys(meshes).forEach(k=>{S.remove(meshes[k]);dirty.add(blockOf(k))});meshes={};bake();
+ map=d?d.map:{};money=d?d.money:DIFF[diff].cash;day=d?d.day:1;best=d&&d.best||0;best0=best;bought=d&&d.eco&&d.eco.land||0;seed=d?d.seed||OLD:newSeed();terrain();gt.needsUpdate=true;cancel();eco=Object.assign({tr:10,tb:10,debt:0,ev:null,left:0,diff,stage:0,wear:0,fund:1},d&&d.eco);if(!d&&past){eco.era=0;eco.style=0}if(d&&d.v<14&&eco.era>0)Object.values(d.map).forEach(c=>{if(c.st===0&&c.t!='road'&&c.t!='part')c.np=1});dash.style.display='none';calls.splice(0).forEach(drop);tail=null;me.clear();bar();
+ Object.keys(map).forEach(k=>draw(...k.split(',').map(Number)));
+ playing=true;$('menu').style.display='none';folk=d&&d.folk||[];flow=d&&d.flow||{born:0,died:0,in:0,out:0};pick=null;onlyHome='';from=0;market=freshMarket(d);if(!d||!(d.v>=5))eco.since=day;shown='';dressCars();calc();society(true);society(true);learnAndHeal();simulate();calc();hud();
+}
+function menu(title,text,buttons){
+ const m=$('menu');m.style.display='block';m.className='p';m.innerHTML=`<h2>${title}</h2><p>${text}</p>`;
+ buttons.forEach(([label,fn])=>{const b=document.createElement('button');b.className='go';b.textContent=label;b.onclick=fn;m.appendChild(b)});
+}
+function end(t,s){playing=false;try{localStorage.removeItem(KEY)}catch(e){}menu(t,s,[['Play again',title]])}
+function title(){
+ const d=load(),fresh=()=>menu('Difficulty','Easy is relaxed. Hard has less money and more disasters.',[...DIFF.map((q,i)=>[`${q.n} · $${q.cash.toLocaleString()}`,()=>menu('Which city?','Through the ages starts in 1800 and unlocks buildings era by era.',[['Modern city',()=>start(null,i)],['Through the ages, from 1800',()=>start(null,i,true)],['‹ Main menu',title]])]),['‹ Main menu',title]]);
+ const list=[['🏙 New city',()=>d?menu('Start again?','A new city replaces your saved one.',[['Yes, start a new city',fresh],['‹ Keep my city',title]]):fresh()],
+  ['📖 How to play',()=>menu('How to play','1. Lay roads, then homes beside them.<br>2. Add power, shops and industry.<br>3. Press and hold a building for details.<br>4. Open 📊 to manage your city. Time pauses there.<br>Two fingers pan, zoom and rotate.',[['‹ Main menu',title]])],
+  [`🎵 Music: ${tune.on?'On':'Off'}`,()=>{tune.on=!tune.on;keep();title()}]];
+ let sub='Grow a settlement into a metropolis.';
+ if(d){const people=(d.folk||[]).reduce((n,h)=>n+h.m.length,0),past=d.eco&&d.eco.era!=null;
+  list.unshift(['▶ Continue',()=>start(d)]);
+  sub=`<b>Your city</b><br>${past?ERAS[d.eco.era][0]:'Modern city'} · ${people.toLocaleString()} residents<br>$${Math.round(d.money).toLocaleString()} · day ${d.day}`}
+ menu('<i>🏙</i>Riverside<small>City Builder</small>',sub,list);$('menu').className='p main';$('menu').style.display='flex';
+}
+const CATS=[['✋','Info',['move']],['🛣','Roads',['road','avenue','hwy','blvd','round','doze']],['🏘','Zones',['home','town','apart','dorm','mixed','shop','market','work','farm','depot','factory','tower','sky','mall','hotel']],['🚓','Services',['police','fire','sem','school','high','tafe','uni','research','library','clinic','hospital','ed']],['🌳','Leisure',['park','plaza','gardens','museum','field','cinema','arena']],['⚡','Utility',['power','solar','wind','substation','battery','recycle','treatment','water','sewage','waste']],['🚌','Transit',['bus','tram','train','metrostn','carpark','port','airport']],['🏗','Projects',['waterfront','bigpark','conv','medical','campus','tech','metro']]];
+let cat=0;
+['waterfront','bigpark','conv','medical','campus','tech','metro'].forEach((k,i)=>TOOLS[k]=[[' 🌉 Waterfront','🌲 Great Park','🎪 Expo Centre','🚑 Medical City','🔬 Campus','💡 Tech Precinct','🚇 Metro Hub'][i].trim(),[45000,35000,60000,80000,90000,120000,100000][i]]);
+TOOLS.substation=['⚡ Substation',700];TOOLS.battery=['🔋 Battery',1500];TOOLS.recycle=['♻ Recycling',1200];TOOLS.treatment=['🚰 Treatment',2500,300];TOOLS.high=['🎒 High school',1400];TOOLS.tafe=['🛠 Vocational',2000,300];TOOLS.research=['🧪 Research',6000,1000];TOOLS.ed=['🚨 Emergency',3500,300];TOOLS.dorm=['🛏 Student digs',800,300];
+TOOLS.school[0]='🏫 Primary';TOOLS.clinic[0]='🩺 GP Clinic';
+Object.assign(EXTRA_INFO,{high:['400 secondary places','Until you build one, primary schools cover teenagers.'],tafe:['300 trade places','Qualified workers earn more.'],research:['+4% business output, up to two','Needs degree-qualified staff.'],ed:['300 extra patients','Sends ambulances and helps in outbreaks.'],dorm:['40 student places','Put near a university.']});
+Object.assign(ABOUT,{high:'Teaches teenagers.',tafe:'Trade qualifications.',research:'Research jobs that lift the economy.',ed:'Emergency department.',dorm:'Low-cost rooms for students.'});
+TOOLS.sem=['🛟 Emergency HQ',4000,1000];EXTRA_INFO.sem=['Cuts disaster damage by about 40%','One is enough for the whole city.'];ABOUT.sem='Coordinates disaster response.';
+TOOLS.tram=['🚊 Tram stop',900];TOOLS.carpark=['🅿 Car park',600];TOOLS.metrostn=['🚇 Metro stop',8000];
+TOOLS.town=['🏘 Townhouses',450];TOOLS.mixed=['🏬 Mixed use',1100,300];
+let barCat=-1;
+function bar(){const left=cat===barCat&&$('bar').firstElementChild?$('bar').firstElementChild.scrollLeft:0;barCat=cat;if(map)cancel();tip.style.display='none';
+ const items=document.createElement('div'),tabs=document.createElement('div');
+ const add=(row,html,on,fn,k)=>{const b=document.createElement('button');b.innerHTML=html;b.className=on?'on':'';b.onclick=fn;if(k)holdable(b,k);row.appendChild(b)};
+ if(cat)CATS[cat][2].forEach(k=>{const [label,cost]=TOOLS[k],need=eco&&eco.era!=null?(avail(k)?0:1e9):TOOLS[k][2];add(items,`<i>${need>best?'🔒':label.split(' ')[0]}</i>${label.slice(label.indexOf(' ')+1)}<small>${need>best?(need==1e9?ERAS[ERA_OF[k]][0]:need+' pop'):'$'+cost+(SIZE[k]?` · ${SIZE[k]}×${SIZE[k]}`:'')}</small>`,k==tool,()=>{if(need>best)return say(need==1e9?`${label} arrives in the ${ERAS[ERA_OF[k]][0]}.`:`${label} unlocks at ${need} residents.`);tool=k;bar()},k)});
+ CATS.forEach(([icon,name,list],i)=>add(tabs,`<i>${icon}</i>${name}`,i==cat,()=>{cat=i;tool=list.find(k=>eco&&eco.era!=null?avail(k):!(TOOLS[k][2]>best))||'move';bar()}));
+ $('bar').replaceChildren(items,tabs);items.scrollLeft=left;
+}
+bar();
+const cam={x:0,z:0,d:22,yaw:.6},ptr=new Map(),ray=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+let last=null,gesture=null,multi=false;
+function tile(e){
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-((e.clientY-R.domElement.getBoundingClientRect().top)/R.domElement.clientHeight)*2+1},C);
+ const p=ray.ray.intersectPlane(ground,new THREE.Vector3());
+ if(p)for(let i=0;i<3;i++){ground.constant=-H(Math.floor(p.x+N/2),Math.floor(p.z+N/2));ray.ray.intersectPlane(ground,p)}ground.constant=0;return p&&[Math.floor(p.x+N/2),Math.floor(p.z+N/2)];
+}
+function paint(e){const t=tile(e);if(t&&t+''!==last){last=t+'';if(['road','avenue','hwy','blvd','round','doze'].includes(tool))build(...t);else preview(...t)}}
+function pan(dx,dy){const s=cam.d*.0017,c=Math.cos(cam.yaw),n=Math.sin(cam.yaw);cam.x=Math.max(-14,Math.min(14,cam.x-(dx*c+dy*n)*s));cam.z=Math.max(-14,Math.min(14,cam.z-(dy*c-dx*n)*s))}
+const two=()=>{const [a,b]=[...ptr.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x)}};
+const el=R.domElement;let down=null;
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size==1){multi=false;last=null;down=e}else{multi=true;down=null;gesture=two()}};
+el.onpointermove=e=>{
+ const p=ptr.get(e.pointerId);if(!p)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(ptr.size==2){const g=two();pan(g.x-gesture.x,g.y-gesture.y);cam.d=Math.max(8,Math.min(55,cam.d*gesture.d/(g.d||1)));cam.yaw+=Math.atan2(Math.sin(g.a-gesture.a),Math.cos(g.a-gesture.a));gesture=g}
+ else if(!multi&&playing){
+  if(tool=='move')pan(dx,dy);
+  else if(!down||Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>8){if(down){paint(down);down=null}paint(e)}
+ }
+};
+el.onpointerup=e=>{if(down&&!multi&&playing){if(tool!='move')paint(e);else if(Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<8){const t=tile(e);if(t)inspect(...t)}}down=null;ptr.delete(e.pointerId)};
+el.onpointercancel=e=>{down=null;ptr.delete(e.pointerId)};
+el.onwheel=e=>cam.d=Math.max(8,Math.min(55,cam.d+e.deltaY*.02));
+
+function car(i){
+ const g=new THREE.Group(),col=['#c2412f','#2b5fa8','#eeeeee','#222a30','#d99a21'][i%5];
+ g.scale.setScalar(.8);const L=i%13==5?1.7:1;part(g,BOX,col,0,.11,0,.14,.08*L,.28*L);part(g,BOX,glass,0,.18,-.02,.12,.07,.14);
+ [-.08,.08].forEach(a=>[-.09,.09].forEach(b=>part(g,BOX,'#111111',a,.08,b,.03,.06,.06)));
+ return g;
+}
+function person(i){
+ const g=new THREE.Group();
+ part(g,CYL,['#c2412f','#2b5fa8','#1f7a5c','#d99a21','#6b4a8a'][i%5],0,.13,0,.06,.11,.06);
+ part(g,BALL,'#c99a78',0,.215,0,.055,.055,.055);part(g,BOX,'#222a30',0,.06,0,.045,.06,.03);g.scale.setScalar(.45);return g;
+}
+const make=(n,f)=>Array.from({length:n},(_,i)=>{const g=f(i);g.visible=false;S.add(g);return{g,from:null,to:null,t:0,i}});
+const cars=make(40,car),people=make(45,person),DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+function move(list,roads,count,speed,off,dt){
+ const busy=roads.filter(n=>map[n+''].j);
+ list.forEach(c=>{
+  if(c.i>=count||(c.to&&type(...c.to)!='road')){c.g.visible=false;c.to=null;return}
+  if(!c.to&&off<.3&&net.paths.length){const P=pickPath();if(P.length>1){c.path=P;c.k=0;c.from=P[0];c.to=P[1];c.t=Math.random()*.5}}
+  if(!c.to){c.path=null;const from=busy.length&&c.i%2?busy:roads;c.from=c.to=from[Math.random()*from.length|0];c.t=1}
+  const was=c.t;c.t+=dt*speed*(off<.3&&map[c.to+''].j?.3:off<.3&&map[c.to+''].hw?1.7:1);
+  if(off<.3){const ax=c.to[0]!=c.from[0]?0:1;
+   if(was<=.551&&c.t>.55&&DIRS.filter(([p,q])=>type(c.to[0]+p,c.to[1]+q)=='road').length>2&&Math.floor(clock/4)%2!=ax)c.t=.55;
+   if(list.some(o=>o!==c&&o.to&&o.from+''===c.from+''&&o.to+''===c.to+''&&o.t>c.t&&o.t-c.t<.3))c.t=was}
+  if(c.t>=1&&c.path){c.k++;if(c.k>=c.path.length-1){c.to=null;c.path=null;c.g.visible=false;return}c.from=c.path[c.k];c.to=c.path[c.k+1];c.t=0}
+  if(c.t>=1){
+   const next=DIRS.map(([a,b])=>[c.to[0]+a,c.to[1]+b]).filter(n=>type(...n)=='road');
+   const fwd=next.filter(n=>n+''!==c.from+''),pick=fwd.length?fwd:next;
+   let nx=pick[Math.random()*pick.length|0];
+   if(off<.3&&goals.length&&pick.length&&Math.random()<.8){if(!c.dest||c.to+''===c.dest+'')c.dest=goals[Math.random()*goals.length|0];const d=n=>Math.abs(n[0]-c.dest[0])+Math.abs(n[1]-c.dest[1]);nx=pick.reduce((b,n)=>d(n)<d(b)?n:b)}
+   c.from=c.to;c.to=nx||c.to;c.t=0;
+  }
+  const dx=c.to[0]-c.from[0],dz=c.to[1]-c.from[1],o=off<.3?-(map[c.to+''].w?off*(c.i%2?1.9:.8):off):off;
+  c.g.visible=!!(dx||dz);
+  c.g.position.set(pos(c.from[0]+dx*c.t)-dz*o,roadY(c.from,c.to,c.t)+(off>.3?Math.abs(Math.sin(c.t*25))*.012:0),pos(c.from[1]+dz*c.t)+dx*o);{const to=Math.atan2(dx,dz),d=Math.atan2(Math.sin(to-c.g.rotation.y),Math.cos(to-c.g.rotation.y));c.g.rotation.y+=d*Math.min(1,dt*12)}
+ });
+}
+const DROPS=1400,rp=new Float32Array(DROPS*3).map((_,i)=>i%3==1?Math.random()*12:(Math.random()-.5)*26);
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
+const rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xcfe0ee,size:.07,transparent:true,opacity:.7}));
+rain.frustumCulled=false;S.add(rain);
+let wet=0,weather=0,next=35;
+const grey=new THREE.Color('#77828c');
+function sky(dt,light){
+ if((next-=dt)<0){weather=weather?0:(Math.random()<.6?1:.5);next=weather?25:50}
+ wet+=(weather-wet)*dt*.4;
+ sun.intensity*=1-wet*.7;S.background.lerp(grey,wet*.8*light);S.fog.color.copy(S.background);S.fog.far-=wet*25;
+ rain.visible=wet>.65;rain.position.set(cam.x,0,cam.z);
+ if(rain.visible){for(let i=1;i<rp.length;i+=3){rp[i]-=dt*14;if(rp[i]<0)rp[i]+=12}rg.attributes.position.needsUpdate=true}
+}
+function drive(dt){
+ if(!map)return;
+ const roads=Object.keys(map).filter(k=>map[k].t=='road').map(k=>k.split(',').map(Number));
+ const busy=roads.some(n=>map[n+''].j)?10:0;
+ const ph=phase(),to=ph==1?['work','shop','tower','market','farm','uni']:ph==3?['home']:[];
+ goals=Object.keys(map).filter(k=>to.includes(map[k].t)).flatMap(k=>roadsBy(...k.split(',').map(Number)));
+ move(cars,roads,Math.min(roads.length/2,(3+stats.pop/30+busy)*traffic()),1.3,.15,dt);
+ move(people,roads,Math.min(roads.length,stats.pop/12)*(1-wet*.7)*(ph==0?.08:1),.35,.43,dt);
+}
+function size(){R.setSize(innerWidth,document.body.clientHeight);C.aspect=innerWidth/document.body.clientHeight;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const dayC=new THREE.Color('#9cc7e3'),night=new THREE.Color('#111c34'),dusk=new THREE.Color('#e59a6a');
+let prev=0,clock=30;
+let amb;
+function sound(light){
+ if(!ac)return;
+ if(!amb){const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  amb=[['lowpass',220],['highpass',2500]].map(([type,f])=>{const n=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();n.buffer=buf;n.loop=true;q.type=type;q.frequency.value=f;g.gain.value=0;n.connect(q).connect(g).connect(ac.destination);n.start();return g})}
+ amb[0].gain.value=muted||!playing?0:Math.min(.09,stats.pop/6000*traffic());amb[1].gain.value=muted||!playing?0:wet*.05;
+ if(playing&&light>.6&&wet<.2&&Math.random()<.006){beep(2400+Math.random()*900);setTimeout(()=>beep(3000),110)}
+}
+try{const env=new THREE.Scene();env.background=new THREE.Color('#a9c4dc');
+ const ground=new THREE.Mesh(new THREE.BoxGeometry(20,1,20),new THREE.MeshBasicMaterial({color:'#4c5f3a'}));ground.position.y=-4;
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(2),new THREE.MeshBasicMaterial({color:'#fff3d0'}));glow.position.set(5,6,3);env.add(ground,glow);
+ const pm=new THREE.PMREMGenerator(R),tx=pm.fromScene(env).texture;glass.envMap=wet3.envMap=tx;glass.envMapIntensity=wet3.envMapIntensity=.8}catch(e){}
+S.remove(wild);S.add(merge([wild]));
+R.setPixelRatio(Math.min(devicePixelRatio,high()?1.8:1.2));
+R.setAnimationLoop(ms=>{
+ const dt=Math.min(.05,(ms-prev)/1000);prev=ms;clock+=dt;
+ const a=clock/120*Math.PI*2,h=Math.sin(a),light=Math.max(0,Math.min(1,h*2+.4));
+ sun.position.set(cam.x+Math.cos(a)*25,Math.max(4,h*28),cam.z+12);sun.target.position.set(cam.x,0,cam.z);sun.target.updateMatrixWorld();
+ const reach=Math.min(24,cam.d*.7),sc=sun.shadow.camera;sc.left=sc.bottom=-reach;sc.right=sc.top=reach;sc.updateProjectionMatrix();
+ ripple.offset.set(clock*.02,clock*.035);sun.intensity=.15+light*1.2;hemi.intensity=.25+light*.45;
+ S.background.copy(night).lerp(dayC,light).lerp(dusk,Math.max(0,.6-Math.abs(h)*2));S.fog.color.copy(S.background);
+ glass.emissiveIntensity=(1-light)*1.2;
+ const d=cam.d*(C.aspect<1?1.35:1);S.fog.near=d+15;S.fog.far=d+75;
+ C.position.set(cam.x+Math.sin(cam.yaw)*d*.62,d*.72,cam.z+Math.cos(cam.yaw)*d*.62);C.lookAt(cam.x,0,cam.z);
+ if(street){const v=cars.find(c=>c.g.visible);if(v){const p=v.g.position,sx=Math.sin(v.g.rotation.y),sz=Math.cos(v.g.rotation.y);C.position.set(p.x-sx*.8,p.y+.5,p.z-sz*.8);C.lookAt(p.x+sx*2,p.y+.2,p.z+sz*2)}}
+ respond(dt*speed);transit(dt*speed);life(dt*speed);plane.visible=!!map&&Object.values(map).some(c=>c.t=='airport');plane.position.set(Math.cos(clock*.2)*16,6,Math.sin(clock*.2)*16);plane.rotation.y=-clock*.2;
+ sky(dt,light);scenery(dt,h);showCrowd();lampM.emissiveIntensity=(1-light)*2;const ga=Math.floor(clock/4)%2==0;sigA.color.setHex(ga?0x30e060:0xe03030);sigB.color.setHex(ga?0xe03030:0x30e060);sound(light);for(const k in meshes){const m=meshes[k];if(m.scale.y<1){m.scale.y=Math.min(1,m.scale.y+dt*.8);if(m.scale.y>=1)dirty.add(blockOf(k))}}bake();
+ floor.material.color.set(['#ffffff','#fff0c0','#ffc890','#dfe8ff'][season()]);mat('#3d6b2f').color.set(['#3d6b2f','#4a6b25','#a8611c','#5d7468'][season()]).convertSRGBToLinear();drive(dt);R.render(S,C);
+});
+title();
+</script>
+</body>
+</html>
